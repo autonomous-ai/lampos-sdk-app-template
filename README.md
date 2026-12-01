@@ -1,7 +1,7 @@
 # Lamp app template: build an app for the lamp, with OpenClaw as its brain
 
 A lampOS lamp is a small robot desk lamp: a head that turns, a ring of 32 lights, a voice. You write programs for it with the lampOS SDK
-(Python or JavaScript). For now you build against the **virtual lamp**: the real lamp's software, running on your computer. Three steps, top to bottom.
+(Python or JavaScript). For now you build against the **virtual lamp**: the real lamp's software, running on your computer. Four steps, top to bottom.
 
 ## 1. Set up a virtual lamp
 
@@ -9,7 +9,7 @@ Needs Linux, Python 3.10+, Node 20+, git and Rust ([rustup.rs](https://rustup.rs
 
 ```sh
 git clone https://github.com/danieltran-hub/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
-./scripts/setup.sh                 # clones lampOS at the pinned tag (SDK_TAG) into .vendor/ and installs the SDKs
+git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/lampOS.git .vendor/lampOS    # lampOS at the pinned tag
 cd .vendor/lampOS/lampOS
 tools/virtual-lamp.sh              # builds the lamp's parts once (about 25 min the first time), starts the lamp and its 3D page, prints one address
 ```
@@ -29,9 +29,25 @@ lamp-sim keys set relay            # a hidden prompt: type or paste the key, not
 (see `crates/sim/README.md` in lampOS).
 
 **Without a key** the lamp still works: it moves, lights, and hears typed lines (`lamp-sim hear "good night lamp" LAMP_DIR`); it just has no voice of its own.
-Everything in step 3 works without a key.
+Everything in steps 3 and 4 works without a key.
 
-## 3. Pair the SDK and build your first app
+## 3. Install the SDK
+
+From the template's folder (the SDKs are not on PyPI or npm yet, so they install from the lampOS checkout of step 1):
+
+```sh
+./scripts/setup.sh      # Python SDK + lamp-mcp into .venv/, JavaScript SDK into examples/lamp-only/js/node_modules
+```
+
+Or by hand, the same thing:
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -e .vendor/lampOS/lampOS/sdk/python -e .vendor/lampOS/lampOS/sdk/mcp     # Python
+(cd examples/lamp-only/js && npm install --install-links ../../.vendor/lampOS/lampOS/sdk/js)                              # JavaScript
+.venv/bin/lamp --help                                                                                                     # it installed
+```
+
+## 4. Pair and build your first app
 
 ```sh
 ./scripts/pair-virtual.sh LAMP_DIR PORT    # LAMP_DIR and PORT: the folder and --listen port the lamp was started with; pairs as "openclaw", the code is never printed
