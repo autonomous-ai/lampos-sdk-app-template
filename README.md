@@ -1,8 +1,56 @@
-# Lamp app template: a hackathon starter built around OpenClaw
+# Lamp app template: build an app for the lamp, with OpenClaw as its brain
 
-A starting point for an app that runs on a **lampOS lamp**, written with the lampOS SDK. The lamp is a small robot desk lamp: a head
-that turns, a ring of 32 lights, a voice, a camera and a microphone (each only with the owner's grant). **OpenClaw is the brain**;
-the lamp is its body. For now the target is the **virtual lamp**: the real lamp's software, running on your computer.
+A lampOS lamp is a small robot desk lamp: a head that turns, a ring of 32 lights, a voice. You write programs for it with the lampOS SDK
+(Python or JavaScript). For now you build against the **virtual lamp**: the real lamp's software, running on your computer. Three steps, top to bottom.
+
+## 1. Set up a virtual lamp
+
+Needs Linux, Python 3.10+, Node 20+, git and Rust ([rustup.rs](https://rustup.rs)).
+
+```sh
+git clone https://github.com/danieltran-hub/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
+./scripts/setup.sh                 # clones lampOS at the pinned tag (SDK_TAG) into .vendor/ and installs the SDKs
+cd .vendor/lampOS/lampOS
+tools/virtual-lamp.sh              # builds the lamp's parts once (about 25 min the first time), starts the lamp and its 3D page, prints one address
+```
+
+`tools/virtual-lamp.sh` is **not in the pinned tag yet** (it is in review); on a Mac its container twin, `tools/virtual-lamp-docker.sh`, is the plan.
+Until they land, start the lamp by hand (works today, Linux): see "Start the virtual lamp by hand" under More.
+
+## 2. Set up a relay key
+
+The relay key lets the virtual lamp use a real voice (it listens and answers through the company relay). It stays on your machine, in a file only you can read.
+
+```sh
+lamp-sim keys set relay            # a hidden prompt: type or paste the key, nothing shows; never put it in a command line, a file in this folder or git
+```
+
+**Needs lampOS #9116, which is in review: until it merges, `lamp-sim keys set relay` does not exist.** The lamp then runs with `--real-voice=second`
+(see `crates/sim/README.md` in lampOS).
+
+**Without a key** the lamp still works: it moves, lights, and hears typed lines (`lamp-sim hear "good night lamp" LAMP_DIR`); it just has no voice of its own.
+Everything in step 3 works without a key.
+
+## 3. Pair the SDK and build your first app
+
+```sh
+./scripts/pair-virtual.sh LAMP_DIR PORT    # LAMP_DIR and PORT: the folder and --listen port the lamp was started with; pairs as "openclaw", the code is never printed
+export LAMPOS_HOME=$HOME/.lampos-template
+.venv/bin/lamp hello                        # lists what this computer may do
+.venv/bin/python examples/lamp-only/python/app.py --once    # your first app: it speaks, nods, lights up, looks, and handles refusals
+```
+
+Open `examples/lamp-only/python/app.py` (about 50 lines) and change it: that is your first app. A JavaScript twin is in `examples/lamp-only/js/`.
+A lamp may refuse any call (`no_grant`, `rate`, `busy`, `private`...): that is normal, the example catches it.
+
+**Where OpenClaw fits:** OpenClaw is the lamp's brain. It drives the lamp through lamp-mcp (35 tools) while your app reacts to the room
+(`app/watcher.py`). Setup: [openclaw/README.md](openclaw/README.md); first prompts: [openclaw/prompts.md](openclaw/prompts.md).
+
+---
+
+# More
+
+## What runs today and what waits
 
 | piece | what | works today? |
 |---|---|---|
@@ -14,20 +62,7 @@ the lamp is its body. For now the target is the **virtual lamp**: the real lamp'
 **Pinned to** the lamp-voice tag `lampos-lamp-voice-17097` (`SDK_TAG`). The SDKs are not on PyPI or npm yet, so `scripts/setup.sh` clones that tag
 into `.vendor/` and installs from it. Needs Python 3.10+, Node 20+ (OpenClaw itself: Node 24.16+), git.
 
-## 0. Install
-
-```sh
-git clone https://github.com/danieltran-hub/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
-./scripts/setup.sh        # the SDKs and lamp-mcp into .venv/ and the JavaScript SDK into examples/lamp-only/js/node_modules
-.venv/bin/pytest -q       # the smoke tests, against the fake lamp
-```
-
-## 1. Start the virtual lamp
-
-**One command** (Linux): `tools/virtual-lamp.sh` of a lampOS checkout builds the lamp's parts once (about 25 minutes the first time, cached after),
-then starts the lamp, its 3D page and a try-it panel and prints one page address. On a Mac, the same lamp in a container: `tools/virtual-lamp-docker.sh`,
-which also writes the pairing for programs on your computer into `~/.lampos-virtual` (`export LAMPOS_HOME=~/.lampos-virtual/sdk`).
-**Both scripts are not merged into lamp-voice yet**: until they are, use the by-hand start below.
+## Start the virtual lamp by hand (Linux)
 
 **By hand (works today, Linux):** from the lampOS folder of a lamp-voice checkout (`.vendor/lampOS/lampOS` after setup):
 
@@ -40,31 +75,19 @@ target/debug/lamp-sim run ~/.lampsim/demo --bin-dir target/debug --listen 127.0.
 Camera, microphone and NPU are off unless you start it with them. Stop it with `kill` and delete `~/.lampsim/demo`.
 (Checked with lamp-sim, lamp-body, lamp-control and lamp-skills built from a newer lamp-voice than the pinned tag; a build from the tag itself is not checked.)
 
-## 2. Pair this computer with it
-
-```sh
-LAMP_SIM=path/to/target/debug/lamp-sim ./scripts/pair-virtual.sh ~/.lampsim/demo 7741
-export LAMPOS_HOME=$HOME/.lampos-template      # the folder it printed; everything below uses it
-.venv/bin/lamp hello                           # lists the grants this computer was given
-```
-
-The one-time code and pin are never printed. The pairing is named **`openclaw`**: a plain word (letters, digits, `_`, `-`); other names show as
-"a name the door doesn't write". A lamp may refuse any call (`no_grant`, `rate`, `busy`, `private`, `quiet_hours`...): that is normal, so the
-apps catch it.
-
-## 3. OpenClaw drives the lamp
+## OpenClaw drives the lamp
 
 Follow `openclaw/README.md` (install OpenClaw, put `openclaw.json.example` in its config, `openclaw mcp probe`, give it a model), then the prompts in
 `openclaw/prompts.md`: the lamp's light, body and voice answer on the virtual lamp.
 
-## 4. Run the apps
+## Run the other apps
 
 ```sh
-.venv/bin/python -u app/watcher.py             # -u: prints show at once when piped; greets a person who arrives, once a minute at most
-lamp-sim people 1 ~/.lampsim/demo              # make someone arrive on the virtual lamp (path as in step 1)
-.venv/bin/python examples/lamp-only/python/app.py --once
-(cd examples/lamp-only/js && node app.mjs --once)
-LAMPOS_HOME=$LAMPOS_HOME ./scripts/check-virtual.sh   # the second check: both lamp-only apps, once, on the virtual lamp
+.venv/bin/python -u app/watcher.py                      # greets a person who arrives, once a minute at most
+lamp-sim people 1 LAMP_DIR                              # make someone arrive on the virtual lamp
+(cd examples/lamp-only/js && node app.mjs --once)       # the JavaScript twin
+LAMPOS_HOME=$LAMPOS_HOME ./scripts/check-virtual.sh     # both lamp-only apps, once, on the virtual lamp
+.venv/bin/pytest -q                                     # smoke tests on the fake lamp
 ```
 
 ## Footnote: the fake lamp, for unit tests
