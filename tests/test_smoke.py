@@ -4,6 +4,7 @@ import asyncio
 import importlib.util
 import pathlib
 
+from lampos import Lamp
 from lampos.testing import FakeLamp
 
 spec = importlib.util.spec_from_file_location("app", pathlib.Path(__file__).parent.parent / "examples/lamp-only/python/app.py")
@@ -55,4 +56,5 @@ def test_the_watcher_greets_once_and_says_what_is_coming(capsys):
             assert [g["name"] for g in fake.asked("gesture")] == ["greeting"]
 
     asyncio.run(go())
-    assert "[coming]" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert ("handed to OpenClaw" in out) if hasattr(Lamp, "agent_task") else ("[coming]" in out)  # the real call once #9130 is in the SDK

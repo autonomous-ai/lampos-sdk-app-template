@@ -28,7 +28,12 @@ async def hand_to_openclaw(lamp: Lamp, text: str) -> bool:
     if task is None:
         print(f"[coming] would hand OpenClaw this task: {text!r}", flush=True)
         return False
-    await task(text)
+    try:
+        answer = await task(text)
+    except LampError as refused:  # no_grant (the owner gives `agent`), off, rate (one a minute, 20 a day)
+        print(f"not now (agent.task): {refused}", flush=True)
+        return False
+    print(f"handed to OpenClaw: task {answer['task']}", flush=True)
     return True
 
 

@@ -1,0 +1,28 @@
+# Example 1: the notes-taker
+
+An app that **gathers information, packs it into a brief, and asks the lamp's brain to do something with it**: here, to describe it and write it to the owner's notes.
+
+```sh
+.venv/bin/python -u examples/notes-taker/notes_taker.py --seconds 60      # listens for a minute, then hands the brief to the brain
+.venv/bin/python -u examples/notes-taker/notes_taker.py --print-only      # only prints the brief
+```
+
+## What it gathers (all as plain text, from the lamp's events)
+
+time of day, who arrived and left and whether they looked at the lamp (grant `look`), sounds the lamp classed (`sound`), the lamp's name being called (`hear`),
+the air (`air`), and what the lamp itself said (`speech`: can be personal, so ask the owner for that grant on purpose). A grant the owner did not give is skipped and named in the brief.
+
+**No picture is taken or sent.** The SDK offers no camera description, so the brief has none; if you add one later, send words, never the image.
+The brief is cut to the newest lines to fit the task's 2000 characters.
+
+## Who does the task
+
+`agent.task` hands the brief to **the lamp's own brain**: OpenClaw for the hackathon (the call is the same for any brain the lamp runs: Claude Code works the same way through it).
+It prints `task.progress` as the brain works and `task.done` (the brain's last words, untrusted text) when it ends. The owner gives the `agent` grant in the app; the lamp allows one task a minute and 20 a day.
+
+## Status
+
+- **Needs lampOS #9130** (`agent.task`): not merged yet, so the pinned SDK has no `agent_task` and the example prints the brief and says so. Written against #9130's head `67db9eac61`.
+- On the **virtual lamp** the brain is a stand-in that only shows the shape of the events ("stand-in brain on the virtual lamp: no real agent ran"). The real brain runs on a real lamp with OpenClaw.
+- Tested: the brief and the events on the fake lamp; the task path against #9130's fake lamp (see `tests/test_notes_taker.py`).
+- A JavaScript twin is not written yet.
