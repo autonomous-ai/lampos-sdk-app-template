@@ -5,31 +5,46 @@ A lampOS lamp is a small robot desk lamp: a head that turns, a ring of 32 lights
 
 ## 1. Set up a virtual lamp
 
-Needs Linux, Python 3.10+, Node 20+, git and Rust ([rustup.rs](https://rustup.rs)).
+Needs Linux, Python 3.10+, Node 20+, git, **git-lfs** (the 3D model is an LFS file) and Rust ([rustup.rs](https://rustup.rs)).
+**Disk: about 7.5 GB** (the lampOS clone is about 1.2 GB, the build about 6 GB). The cold build took about 6 minutes on a fast 20-core laptop; allow longer on a small one.
 
 ```sh
 git clone https://github.com/danieltran-hub/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
 git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/lampOS.git .vendor/lampOS    # lampOS at the pinned tag
 cd .vendor/lampOS/lampOS
-tools/virtual-lamp.sh              # builds the lamp's parts once (about 25 min the first time), starts the lamp and its 3D page, prints one address
+cargo build -p lamp-sim -p lamp-body -p lamp-control -p lamp-skills     # the lamp's parts (lamp-skills matters: without it a skill push is refused)
+(cd sdk/js && npm install)                                              # what the 3D page needs
+
+# your own lamp folder and a free port (a shared computer has other lamps: do not reuse someone's)
+mkdir -m 700 -p ~/.lampsim
+export LAMP_DIR=$HOME/.lampsim/template-$$
+free() { python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])'; }
+export PORT=$(free)
+node sdk/js/examples/twin/virtual-lamp.js --lamp-sim target/debug/lamp-sim --dir "$LAMP_DIR" --port "$PORT" --twin-port "$(free)" --no-open
 ```
 
-`tools/virtual-lamp.sh` is **not in the pinned tag yet** (it is in review); on a Mac its container twin, `tools/virtual-lamp-docker.sh`, is the plan.
-Until they land, start the lamp by hand (works today, Linux): see "Start the virtual lamp by hand" under More.
+The last command starts the lamp and its **3D page** and prints the page address (open it in a browser: the lamp moves there as your app moves it).
+Leave it running; do the other steps in a second terminal, in the template's folder, after `export LAMP_DIR=... PORT=...` there (same values: `echo $LAMP_DIR $PORT` in the first)
+and `export PATH="$PWD/.vendor/lampOS/lampOS/target/debug:$PATH"` (so `lamp-sim` is found).
+Ctrl-C stops the lamp; delete `$LAMP_DIR` afterwards.
+
+`tools/virtual-lamp.sh` (one command, cached build) and `tools/virtual-lamp-docker.sh` (a Mac, in a container) are **not in the pinned tag yet**; they are in review and will replace the commands above.
 
 ## 2. Set up a relay key
 
 The relay key lets the virtual lamp use a real voice (it listens and answers through the company relay). It stays on your machine, in a file only you can read.
 
+**No key today.** `lamp-sim keys set relay` is not in the pinned tag: it comes with lampOS #9116 (in review), and this step opens once that is in a tag. Until then skip it:
+the lamp works without a key. It moves, lights, and hears typed lines (`lamp-sim hear "good night lamp" "$LAMP_DIR"`); it just has no voice of its own.
+Everything in steps 3 and 4 works without a key.
+
+When it is there:
+
 ```sh
 lamp-sim keys set relay            # a hidden prompt: type or paste the key, nothing shows; never put it in a command line, a file in this folder or git
 ```
 
-**Needs lampOS #9116, which is in review: until it merges, `lamp-sim keys set relay` does not exist.** The lamp then runs with `--real-voice=second`
-(see `crates/sim/README.md` in lampOS).
-
-**Without a key** the lamp still works: it moves, lights, and hears typed lines (`lamp-sim hear "good night lamp" LAMP_DIR`); it just has no voice of its own.
-Everything in steps 3 and 4 works without a key.
+and the lamp runs with `--real-voice=second` (see `crates/sim/README.md` in lampOS).
 
 ## 3. Install the SDK
 
@@ -50,7 +65,7 @@ python3 -m venv .venv && .venv/bin/pip install -e .vendor/lampOS/lampOS/sdk/pyth
 ## 4. Pair and build your first app
 
 ```sh
-./scripts/pair-virtual.sh LAMP_DIR PORT    # LAMP_DIR and PORT: the folder and --listen port the lamp was started with; pairs as "openclaw", the code is never printed
+./scripts/pair-virtual.sh "$LAMP_DIR" "$PORT"    # the lamp from step 1; pairs as "openclaw", the code is never printed (finds lamp-sim in .vendor/.../target/debug)
 export LAMPOS_HOME=$HOME/.lampos-template
 .venv/bin/lamp hello                        # lists what this computer may do
 .venv/bin/python examples/lamp-only/python/app.py --once    # your first app: it speaks, nods, lights up, looks, and handles refusals
@@ -78,18 +93,10 @@ A lamp may refuse any call (`no_grant`, `rate`, `busy`, `private`...): that is n
 **Pinned to** the lamp-voice tag `lampos-lamp-voice-17097` (`SDK_TAG`). The SDKs are not on PyPI or npm yet, so `scripts/setup.sh` clones that tag
 into `.vendor/` and installs from it. Needs Python 3.10+, Node 20+ (OpenClaw itself: Node 24.16+), git.
 
-## Start the virtual lamp by hand (Linux)
+## Start the lamp without the 3D page
 
-**By hand (works today, Linux):** from the lampOS folder of a lamp-voice checkout (`.vendor/lampOS/lampOS` after setup):
-
-```sh
-cargo build -p lamp-sim -p lamp-body -p lamp-control -p lamp-skills      # lamp-skills matters: without it a skill push is refused
-mkdir -m 700 -p ~/.lampsim       # not /tmp: the lamp refuses a lock folder under a world-writable parent
-target/debug/lamp-sim run ~/.lampsim/demo --bin-dir target/debug --listen 127.0.0.1:7741 &
-```
-
-Camera, microphone and NPU are off unless you start it with them. Stop it with `kill` and delete `~/.lampsim/demo`.
-(Checked with lamp-sim, lamp-body, lamp-control and lamp-skills built from a newer lamp-voice than the pinned tag; a build from the tag itself is not checked.)
+`target/debug/lamp-sim run "$LAMP_DIR" --bin-dir target/debug --listen 127.0.0.1:$PORT &` (from `.vendor/lampOS/lampOS`, after the build of step 1; `$LAMP_DIR` under a private `~/.lampsim`, not `/tmp`).
+Camera, microphone and NPU are off unless you start it with them. `kill` it and delete `$LAMP_DIR` to stop. The tag builds and runs this way (checked in a fresh folder).
 
 ## OpenClaw drives the lamp
 
@@ -100,7 +107,7 @@ Follow `openclaw/README.md` (install OpenClaw, put `openclaw.json.example` in it
 
 ```sh
 .venv/bin/python -u app/watcher.py                      # greets a person who arrives, once a minute at most
-lamp-sim people 1 LAMP_DIR                              # make someone arrive on the virtual lamp
+lamp-sim people 1 "$LAMP_DIR"                              # make someone arrive on the virtual lamp
 (cd examples/lamp-only/js && node app.mjs --once)       # the JavaScript twin
 LAMPOS_HOME=$LAMPOS_HOME ./scripts/check-virtual.sh     # both lamp-only apps, once, on the virtual lamp
 .venv/bin/pytest -q                                     # smoke tests on the fake lamp

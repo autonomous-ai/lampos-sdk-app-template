@@ -6,7 +6,9 @@ import { Lamp, LampError } from 'lampos';
 // Run one lamp call. A refusal is normal (the lamp is the person's): say so and carry on.
 async function politely(what, call) {
   try {
-    return await call();
+    const answer = await call();
+    console.log(`ok: ${what}`); // the lamp took it
+    return answer;
   } catch (refused) {
     if (!(refused instanceof LampError)) throw refused;
     console.log(`not now (${what}): ${refused.message}`); // refused.code: no_grant, rate, busy, private, quiet_hours...
@@ -26,6 +28,7 @@ export async function run(lamp, { stay = true } = {}) {
   await politely('on person.facing', () => lamp.on('person.facing', async (event) => { // needs the `look` grant
     if (event.facing) await politely('gesture', () => lamp.gesture('nod'));
   }));
+  console.log(stay ? 'listening for person.facing; Ctrl-C to stop' : 'done');
   if (stay) await lamp.closed();
 }
 
