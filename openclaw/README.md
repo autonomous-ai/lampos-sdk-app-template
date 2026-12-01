@@ -1,0 +1,38 @@
+# OpenClaw drives the lamp
+
+OpenClaw is the brain; the lamp is its body. OpenClaw starts **lamp-mcp** (installed by `scripts/setup.sh`) and calls the
+lamp's tools: light, say, gesture, look, move, notes, camera, skills... (35 tools on a pairing with every grant on the virtual lamp;
+fewer with fewer grants). **This path works today.**
+
+Checked once (30 Nov 2026): OpenClaw 2026.11.2 on Linux with a stand-in model on 127.0.0.1 started lamp-mcp from the entry below,
+listed its 35 tools, and a turn that called `lamp__lamp_say` reached the virtual lamp. **Not checked:** a real model choosing the
+tools (needs your provider key), and a real lamp.
+
+## Steps
+
+1. OpenClaw needs Node 24.16+ (or 26.1+): `node --version`, then `npm i -g openclaw@2026.11.2`.
+2. A paired virtual lamp: README step 2. The pairing folder is `LAMPOS_HOME` (default for this template: `~/.lampos-template`).
+   **Pair as `openclaw`** (a plain word: letters, digits, `_`, `-`): other names show as "a name the door doesn't write".
+3. Put `openclaw.json.example` into OpenClaw's config (`~/.openclaw/openclaw.json`) with **absolute paths**: the gateway starts
+   servers with a short PATH and without your shell's environment, so `--home` is how lamp-mcp finds the pairing. Restart the gateway.
+4. `openclaw mcp probe` should say `lamp: 35 tools`. `"Connection closed"` means lamp-mcp could not start: run the same command in a
+   terminal; an unpaired start says so in one line.
+5. Give OpenClaw a model (`openclaw configure`: your provider's key, not stored in this repo), then ask (`prompts.md`).
+
+By default OpenClaw keeps MCP tools behind its `tool_search`; the example turns that off (`toolSearch.enabled: false`) so the lamp's
+tools are listed directly. OpenClaw may ask before each lamp call in an interactive session (`openclaw mcp configure` sets that).
+
+## The agent skill (optional)
+
+`lampOS/sdk/agent-skill/lampos-sdk/` in the SDK checkout (`.vendor/lampOS/lampOS/sdk/agent-skill/lampos-sdk/` after `scripts/setup.sh`)
+teaches an agent the SDK calls, the lamp's rules and the fake lamp for tests. Copy the folder into OpenClaw's skills folder
+(`<config folder>/workspace/skills/`) so OpenClaw can also write lamp programs. It is written for Claude Code's plugin format; the file
+is plain text, but loading it into OpenClaw is untested.
+
+## What to know
+
+- **The person always wins:** a hand on the head, "stop", privacy or sleep takes the body back, and a refusal says why. Do not loop on one.
+- **A feeling when something happened, not every few seconds:** a lamp that twitches reads as a machine.
+- Camera, microphone and speaker need grants the owner gives.
+- **The other way, the lamp's events handing work to OpenClaw, is coming, not here:** `app/watcher.py` has the place for it
+  (`hand_to_openclaw`) and says "[coming]" until the SDK has the `agent.task` op.

@@ -1,0 +1,12 @@
+{
+  "name": "lamp-app-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node app.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "lampos": "file:../../.vendor/lampOS/lampOS/sdk/js"
+  }
+}

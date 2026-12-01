@@ -1,0 +1,60 @@
+"""The starter app: it watches the lamp and hands the real work to OpenClaw.
+
+The lamp is OpenClaw's body (OpenClaw drives it through lamp-mcp, see openclaw/). This app is the other half: it
+listens to what happens in the room, answers at once with a small, natural move of its own, and passes anything that
+needs thinking to the brain.
+
+  .venv/bin/python app/watcher.py            # against the lamp this computer is paired with (LAMPOS_HOME)
+"""
+
+import asyncio
+import sys
+import time
+
+from lampos import Lamp
+from lampos.errors import LampError
+
+GREET_EVERY_S = 60  # a lamp that twitches at every face reads as a machine
+
+
+async def hand_to_openclaw(lamp: Lamp, text: str) -> bool:
+    """Give OpenClaw a task and hear how it goes.
+
+    COMING: the lamp op `agent.task` (a paired computer with the `agent` grant hands the lamp's own OpenClaw a task and
+    gets task.progress / task.done events) is not in the SDK this template pins, so this says so and returns False.
+    What works today is the other direction: OpenClaw calls the lamp through lamp-mcp (openclaw/README.md).
+    """
+    task = getattr(lamp, "agent_task", None)
+    if task is None:
+        print(f"[coming] would hand OpenClaw this task: {text!r}")
+        return False
+    await task(text)
+    return True
+
+
+async def run(lamp: Lamp, *, stay: bool = True) -> None:
+    last = float("-inf")
+
+    async def arrived(event: dict) -> None:
+        nonlocal last
+        if time.monotonic() - last < GREET_EVERY_S:
+            return
+        last = time.monotonic()
+        try:
+            await lamp.gesture("greeting")  # the lamp's own quick answer
+        except LampError as refused:  # private, paused, asleep, rate...
+            print(f"not now: {refused}")
+        await hand_to_openclaw(lamp, "Someone just arrived. Say a short, warm hello that fits the time of day.")
+
+    await lamp.on("person.arrived", arrived)  # needs the `look` grant
+    if stay:
+        await lamp.wait_closed()
+
+
+async def main() -> None:
+    async with await Lamp.connect() as lamp:
+        await run(lamp, stay="--once" not in sys.argv)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

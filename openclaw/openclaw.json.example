@@ -1,0 +1,11 @@
+{
+  "mcp": {
+    "servers": {
+      "lamp": {
+        "command": "/ABSOLUTE/PATH/TO/lamp-app-template/.venv/bin/lamp-mcp",
+        "args": ["--home", "/ABSOLUTE/PATH/TO/THE/PAIRING/FOLDER"]
+      }
+    }
+  },
+  "tools": { "toolSearch": { "enabled": false } }
+}

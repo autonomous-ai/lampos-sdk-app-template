@@ -1,0 +1,16 @@
+# Keys, pairings and codes never go in git.
+.lampos/
+.lampos-home/
+.lampos-virtual/
+*.key
+*.pem
+*pairing*
+*.env
+.env*
+# Local installs.
+.vendor/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
