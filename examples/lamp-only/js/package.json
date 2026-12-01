@@ -7,6 +7,6 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "lampos": "file:../../.vendor/lampOS/lampOS/sdk/js"
+    "lampos": "file:../../../.vendor/lampOS/lampOS/sdk/js"
   }
 }
