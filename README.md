@@ -5,49 +5,55 @@ A lampOS lamp is a small robot desk lamp: a head that turns, a ring of 32 lights
 
 ## 1. Start the MuJoCo virtual lamp
 
-The virtual lamp's body is a physics simulation (MuJoCo): the real lamp software runs on it, the lamp stands in a small room, and a person can walk in.
-**Status: not merged into lamp-voice yet** (the MuJoCo lamp is in review), so the lamp-voice branch has no `tools/mujoco` until it lands; this branch of the
-template is written for that day. Known problems today: a cold start can restart `lamp-body`, and a head turn (`look`) can be refused; the lamp's review notes say what.
-
-Needs Linux (the container for a Mac is planned), Python 3.10+, Node 20+, git, **git-lfs**, Rust ([rustup.rs](https://rustup.rs)), and EGL or OSMesa for the camera render.
-**Disk: about 7.5 GB**; a cold build took 6 minutes on a free 20-core laptop and about 14 on a loaded one.
+The virtual lamp's body is a physics simulation (MuJoCo): the real lamp software runs on it, the lamp stands in a small room, and a person walks in.
+`SDK_TAG` names the lampOS branch this template is tested against (`sim-2/mujoco-try`, an integration branch with the MuJoCo lamp, until it is in a stable tag).
 
 ```sh
 git clone https://github.com/danieltran-hub/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
-git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/lampOS.git .vendor/lampOS    # lampOS (SDK_TAG: a tag, or the lamp-voice branch until a tag has MuJoCo)
-cd .vendor/lampOS/lampOS
-cargo build -p lamp-sim -p lamp-body -p lamp-control -p lamp-skills                     # the lamp's parts
-python3 -m venv tools/mujoco/.venv && tools/mujoco/.venv/bin/pip install -r tools/mujoco/requirements.txt scipy    # scipy: missing from the file today
-(cd tools/mujoco/lamp && ../.venv/bin/python build_assets.py)                           # the lamp's model from the CAD, about 12 s, once
+git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/lampOS.git .vendor/lampOS    # lampOS at SDK_TAG
+cd .vendor/lampOS/lampOS && git lfs pull                                                                  # the lamp's 3D model is an LFS file
+```
 
-# your own lamp folder and a free port (a shared computer has other lamps: do not reuse someone's)
+**Mac (and Linux), in a container: Docker Desktop is the only extra.**
+
+```sh
+tools/virtual-lamp-docker.sh --build --body mujoco      # builds the image (20 to 25 minutes the first time), starts the lamp, prints ONE page address
+```
+
+`--build` may stand anywhere among the arguments. Leave it running: Ctrl-C stops it. The lamp's door is on `127.0.0.1:7731` and the pairing for programs on your computer is written to
+`~/.lampos-virtual`: **step 4 uses it** (`export LAMPOS_HOME=~/.lampos-virtual/sdk`), so you skip the pairing script there. Ports taken? `LAMPOS_DOOR_PORT=N LAMPOS_PAGE_PORT=N`.
+
+**Linux, without a container** (Rust, Python 3.10+, Node 20+, EGL or OSMesa; about 7.5 GB; a cold build was 6 minutes on a free 20-core laptop):
+
+```sh
+cargo build -p lamp-sim -p lamp-body -p lamp-control -p lamp-skills                     # the lamp's parts
+python3 -m venv tools/mujoco/.venv && tools/mujoco/.venv/bin/pip install -r tools/mujoco/requirements-build.txt   # the build file: it also has what turns the CAD into the model
+(cd tools/mujoco/lamp && ../.venv/bin/python build_assets.py)                           # the lamp's model from the CAD, about 12 s, once
 mkdir -m 700 -p ~/.lampsim
-export LAMP_DIR=$HOME/.lampsim/template-$$
+export LAMP_DIR=$HOME/.lampsim/template-$$ && mkdir -m 700 "$LAMP_DIR"      # the lamp's own folder: it must exist before the room starts
 export PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
-MUJOCO_GL=egl tools/mujoco/.venv/bin/python tools/mujoco/world/mujoco_body.py --dir "$LAMP_DIR" --walk 30,40 &    # the room and the physics; a person walks in at 30 s and stops at 40 s
+MUJOCO_GL=egl tools/mujoco/.venv/bin/python tools/mujoco/world/mujoco_body.py --dir "$LAMP_DIR" --walk 30,40 &    # the room and the physics; a person walks in at 30 s
 target/debug/lamp-sim run "$LAMP_DIR" --bin-dir target/debug --listen 127.0.0.1:$PORT --mujoco "$LAMP_DIR/world.sock" &    # the real lamp on it
 ```
 
-When it lands, **one command** replaces the two last lines: `tools/virtual-lamp.sh --body mujoco` (Linux) and `tools/virtual-lamp-docker.sh --body mujoco` (a Mac, in a container).
-Stop with `kill %1 %2` and delete `$LAMP_DIR`. The 3D page of the room is the twin page (`sdk/js/examples/twin`), which draws the room once the page's MuJoCo PR is in.
+Stop with `kill %1 %2` and delete `$LAMP_DIR`. In other terminals: `export LAMP_DIR=... PORT=...` (same values) and `export PATH="$PWD/.vendor/lampOS/lampOS/target/debug:$PATH"`.
+(`tools/virtual-lamp.sh --body mujoco` is the one-command Linux twin of the container line, from the same branch; not run by me.)
+
 The physics is **not physics-true**: masses, friction and the camera mount are estimates, and the yaw, shoulder, elbow and roll directions are not measured on a real lamp.
-For the other terminals: `export LAMP_DIR=... PORT=...` (same values) and `export PATH="$PWD/.vendor/lampOS/lampOS/target/debug:$PATH"`.
+Known problems: none open on the current heads (earlier heads restarted `lamp-body` on a cold start and refused some head turns; they do not reproduce now).
 
-## 2. Set up a relay key
+## 2. Set up a relay key (optional)
 
-The relay key lets the virtual lamp use a real voice (it listens and answers through the company relay). It stays on your machine, in a file only you can read.
-
-**No key today.** `lamp-sim keys set relay` is not in the pinned tag: it comes with lampOS #9116 (in review), and this step opens once that is in a tag. Until then skip it:
-the lamp works without a key. It moves, lights, and hears typed lines (`lamp-sim hear "good night lamp" "$LAMP_DIR"`); it just has no voice of its own.
-Everything in steps 3 and 4 works without a key.
-
-When it is there:
+The relay key gives the virtual lamp a real voice. It stays on your machine, in a file only you can read.
 
 ```sh
-lamp-sim keys set relay            # a hidden prompt: type or paste the key, nothing shows; never put it in a command line, a file in this folder or git
+tools/virtual-lamp-docker.sh keys set relay     # container: a hidden prompt, kept in ~/.lampos-virtual/keys; do this before starting the lamp
+lamp-sim keys set relay                         # Linux by hand: the same prompt (lamp-sim is in .vendor/lampOS/lampOS/target/debug)
 ```
 
-and the lamp runs with `--real-voice=second` (see `crates/sim/README.md` in lampOS).
+Type or paste the key at the hidden prompt; never put it in a command line, a file in this folder, or git. **Without a key** the lamp still works: it moves,
+lights, and hears typed lines (`lamp-sim hear "good night lamp" "$LAMP_DIR"`); it just has no voice of its own. Everything in steps 3 and 4 works without a key.
+(Not run by me in the container; the by-hand command was run with a dummy key earlier. A real voice also needs a microphone and runs on Linux only.)
 
 ## 3. Install the SDK
 
@@ -68,13 +74,13 @@ python3 -m venv .venv && .venv/bin/pip install -e .vendor/lampOS/lampOS/sdk/pyth
 ## 4. Pair and build your first app: react to the person walking in
 
 ```sh
-./scripts/pair-virtual.sh "$LAMP_DIR" "$PORT"    # the lamp from step 1; pairs as "openclaw", the code is never printed (finds lamp-sim in .vendor/.../target/debug)
-export LAMPOS_HOME=$HOME/.lampos-template
+# container (Mac): the pairing is already written:   export LAMPOS_HOME=$HOME/.lampos-virtual/sdk
+# Linux by hand:  ./scripts/pair-virtual.sh "$LAMP_DIR" "$PORT"; export LAMPOS_HOME=$HOME/.lampos-template    # pairs as "openclaw", the code is never printed
 .venv/bin/lamp hello                        # lists what this computer may do
 .venv/bin/python -u app/watcher.py        # your first app: it waits; when the person walks into the room it nods a greeting
 ```
 
-Wait for the person to walk in (30 s after the body started, with the `--walk 30,40` of step 1): the lamp nods a greeting and the app prints what it would hand to OpenClaw.
+Wait for the person to walk in (a few seconds to 30 s after the lamp started; the by-hand start's `--walk 30,40` sets it): the lamp nods a greeting and the app prints what it would hand to OpenClaw.
 Open `app/watcher.py` (about 50 lines) and change it: that is your first app. The smallest lamp programs (say, gesture, light, look; Python and JavaScript) are in `examples/lamp-only/`:
 `.venv/bin/python examples/lamp-only/python/app.py --once`. A lamp may refuse any call (`no_grant`, `rate`, `busy`, `private`...): that is normal, the examples catch it.
 
@@ -96,7 +102,7 @@ Open `app/watcher.py` (about 50 lines) and change it: that is your first app. Th
 | `examples/02-coming/` | example 2: to be defined | placeholder |
 | `tests/`, `examples/lamp-only/js/test/` | smoke tests against the fake lamp (fast, no hardware) | **yes** |
 
-**Pinned to** the lamp-voice tag `lampos-lamp-voice-17097` (`SDK_TAG`). The SDKs are not on PyPI or npm yet, so `scripts/setup.sh` clones that tag
+**Pinned to** the lampOS ref in `SDK_TAG` (today the integration branch `sim-2/mujoco-try`). The SDKs are not on PyPI or npm yet, so `scripts/setup.sh` clones that tag
 into `.vendor/` and installs from it. Needs Python 3.10+, Node 20+ (OpenClaw itself: Node 24.16+), git.
 
 ## Start the lamp without the 3D page
