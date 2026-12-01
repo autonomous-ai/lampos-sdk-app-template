@@ -5,7 +5,7 @@ A lampOS lamp is a small robot desk lamp: a head that turns, a ring of 32 lights
 
 ## 1. Set up a virtual lamp
 
-Needs Linux, Python 3.10+, Node 20+, git, **git-lfs** (the 3D model is an LFS file) and Rust ([rustup.rs](https://rustup.rs)).
+Needs Linux or macOS (on a Mac the head does not turn yet, see below), Python 3.10+, Node 20+, git, **git-lfs** (the 3D model is an LFS file) and Rust ([rustup.rs](https://rustup.rs)).
 **Disk: about 7.5 GB** (the lampOS clone is about 1.2 GB, the build about 6 GB). The cold build took about 6 minutes on a fast 20-core laptop; allow longer on a small one.
 
 ```sh
@@ -27,6 +27,8 @@ The last command starts the lamp and its **3D page** and prints the page address
 Leave it running; do the other steps in a second terminal, in the template's folder, after `export LAMP_DIR=... PORT=...` there (same values: `echo $LAMP_DIR $PORT` in the first)
 and `export PATH="$PWD/.vendor/lampOS/lampOS/target/debug:$PATH"` (so `lamp-sim` is found).
 Ctrl-C stops the lamp; delete `$LAMP_DIR` afterwards.
+
+**On a Mac:** the commands above build and run natively (checked on macOS 26, Apple silicon, from the pinned tag, with the lamp started by `lamp-sim run`, see More), and everything works **except `look`**: the head turn is refused `no_lease` (being fixed in lampOS). The container script below is the other Mac path.
 
 `tools/virtual-lamp.sh` (one command, cached build) and `tools/virtual-lamp-docker.sh` (a Mac, in a container) are **not in the pinned tag yet**; they are in review and will replace the commands above.
 
@@ -58,7 +60,7 @@ Or by hand, the same thing:
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -e .vendor/lampOS/lampOS/sdk/python -e .vendor/lampOS/lampOS/sdk/mcp     # Python
-(cd examples/lamp-only/js && npm install --install-links ../../.vendor/lampOS/lampOS/sdk/js)                              # JavaScript
+(cd examples/lamp-only/js && npm install --install-links ../../../.vendor/lampOS/lampOS/sdk/js)                              # JavaScript
 .venv/bin/lamp --help                                                                                                     # it installed
 ```
 
@@ -96,7 +98,11 @@ into `.vendor/` and installs from it. Needs Python 3.10+, Node 20+ (OpenClaw its
 ## Start the lamp without the 3D page
 
 `target/debug/lamp-sim run "$LAMP_DIR" --bin-dir target/debug --listen 127.0.0.1:$PORT &` (from `.vendor/lampOS/lampOS`, after the build of step 1; `$LAMP_DIR` under a private `~/.lampsim`, not `/tmp`).
-Camera, microphone and NPU are off unless you start it with them. `kill` it and delete `$LAMP_DIR` to stop. The tag builds and runs this way (checked in a fresh folder).
+Camera, microphone and NPU are off unless you start it with them. `kill` it and delete `$LAMP_DIR` to stop. The tag builds and runs this way (checked in a fresh folder on Linux, and on macOS 26, Apple silicon).
+
+**On macOS:** it builds and runs, pairs, speaks, gestures, lights and sends `person.arrived`, but every `look` (a head turn) is refused with `no_lease`. lamp-body lets only lamp-control hold the body, and knows its
+caller only on Linux (`crates/ipc/src/caller.rs`, `SO_PEERCRED`), so on a Mac it refuses; this is a gap in lampOS, not in the template, and the apps catch the refusal and carry on.
+macOS has no `timeout`; use `perl -e 'alarm 20; exec @ARGV' CMD` in scripts. (Checked on the lamp started with `lamp-sim run`; the 3D-page command `virtual-lamp.js` was not tried on a Mac.)
 
 ## OpenClaw drives the lamp
 
@@ -107,7 +113,7 @@ Follow `openclaw/README.md` (install OpenClaw, put `openclaw.json.example` in it
 
 ```sh
 .venv/bin/python -u app/watcher.py                      # greets a person who arrives, once a minute at most
-lamp-sim people 1 "$LAMP_DIR"                              # make someone arrive on the virtual lamp
+lamp-sim people 0 "$LAMP_DIR"; sleep 6; lamp-sim people 1 "$LAMP_DIR"    # make someone arrive: an arrival needs 5 s of nobody first
 (cd examples/lamp-only/js && node app.mjs --once)       # the JavaScript twin
 LAMPOS_HOME=$LAMPOS_HOME ./scripts/check-virtual.sh     # both lamp-only apps, once, on the virtual lamp
 .venv/bin/pytest -q                                     # smoke tests on the fake lamp
