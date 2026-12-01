@@ -7,7 +7,7 @@ the lamp is its body. For now the target is the **virtual lamp**: the real lamp'
 | piece | what | works today? |
 |---|---|---|
 | `openclaw/` | OpenClaw drives the lamp through **lamp-mcp** (35 tools: light, say, gesture, look, move, notes...) | **yes** (wiring checked with a stand-in model; a real model needs your key) |
-| `app/watcher.py` | an app that reacts to what happens in the room (a person arrives) with a quick move of its own, and hands thinking to OpenClaw | the reaction **yes**; handing a task to OpenClaw is **coming** (needs the lamp's `agent.task` op, not in the pinned SDK; the app says "[coming]") |
+| `app/watcher.py` | an app that reacts to what happens in the room (a person arrives) with a quick move of its own, and hands thinking to OpenClaw | the reaction **yes** (run on a virtual lamp: `lamp-sim people 1` made the lamp nod its greeting and the app printed "[coming]"); handing a task to OpenClaw is **coming** (needs the lamp's `agent.task` op, not in the pinned SDK; the app says "[coming]") |
 | `examples/lamp-only/` | the smallest lamp program, Python and JavaScript, no brain: connect, say, gesture, light, look, `person.facing`, refusals | **yes**, checked on the virtual lamp |
 | `tests/`, `examples/lamp-only/js/test/` | smoke tests against the fake lamp (fast, no hardware) | **yes** |
 
@@ -60,7 +60,7 @@ Follow `openclaw/README.md` (install OpenClaw, put `openclaw.json.example` in it
 ## 4. Run the apps
 
 ```sh
-.venv/bin/python app/watcher.py                # greets a person who arrives, once a minute at most
+.venv/bin/python -u app/watcher.py             # -u: prints show at once when piped; greets a person who arrives, once a minute at most
 lamp-sim people 1 ~/.lampsim/demo              # make someone arrive on the virtual lamp (path as in step 1)
 .venv/bin/python examples/lamp-only/python/app.py --once
 (cd examples/lamp-only/js && node app.mjs --once)

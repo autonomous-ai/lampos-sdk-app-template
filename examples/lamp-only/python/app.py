@@ -15,12 +15,12 @@ async def politely(what: str, call):
     try:
         return await call
     except LampError as refused:  # refused.code: no_grant, rate, busy, private, quiet_hours...
-        print(f"not now ({what}): {refused}")
+        print(f"not now ({what}): {refused}", flush=True)
         return None
 
 
 async def run(lamp: Lamp, *, stay: bool = True) -> None:
-    print("grants:", sorted(lamp.grants))
+    print("grants:", sorted(lamp.grants), flush=True)
     await politely("say", lamp.say("Hello, I am your app.", wait=True))
     await politely("gesture", lamp.gesture("greeting", wait=True))
     await politely("light", lamp.light("warm", 3, 3000))
@@ -29,7 +29,7 @@ async def run(lamp: Lamp, *, stay: bool = True) -> None:
             await lamp.look(yaw=20, pitch=5, wait=True)
             await lamp.look("ahead", wait=True)
     except LampError as refused:
-        print(f"not now (look): {refused}")
+        print(f"not now (look): {refused}", flush=True)
 
     async def facing(event: dict) -> None:
         if event.get("facing"):  # someone looks at the lamp

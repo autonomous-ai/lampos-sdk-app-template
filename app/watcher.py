@@ -26,7 +26,7 @@ async def hand_to_openclaw(lamp: Lamp, text: str) -> bool:
     """
     task = getattr(lamp, "agent_task", None)
     if task is None:
-        print(f"[coming] would hand OpenClaw this task: {text!r}")
+        print(f"[coming] would hand OpenClaw this task: {text!r}", flush=True)
         return False
     await task(text)
     return True
@@ -43,7 +43,7 @@ async def run(lamp: Lamp, *, stay: bool = True) -> None:
         try:
             await lamp.gesture("greeting")  # the lamp's own quick answer
         except LampError as refused:  # private, paused, asleep, rate...
-            print(f"not now: {refused}")
+            print(f"not now: {refused}", flush=True)
         await hand_to_openclaw(lamp, "Someone just arrived. Say a short, warm hello that fits the time of day.")
 
     await lamp.on("person.arrived", arrived)  # needs the `look` grant
