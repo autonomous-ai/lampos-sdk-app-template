@@ -23,6 +23,14 @@ tools/virtual-lamp-docker.sh --build --body mujoco      # builds the image (20 t
 `--build` may stand anywhere among the arguments. Leave it running: Ctrl-C stops it. The lamp's door is on `127.0.0.1:7731` and the pairing for programs on your computer is written to
 `~/.lampos-virtual`: **step 4 uses it** (`export LAMPOS_HOME=~/.lampos-virtual/sdk`), so you skip the pairing script there. Ports taken? `LAMPOS_DOOR_PORT=N LAMPOS_PAGE_PORT=N`.
 
+**If the build stops with `could not compile lamp-voice ... (signal: 9, SIGKILL)`**, Docker ran out of memory: it did with Docker Desktop at 6 GB and the build's 4 jobs.
+Give Docker more memory (Settings, Resources), or build with 2 jobs and start that image (from `.vendor/lampOS`; this built and ran at 6 GB on macOS 26, Apple silicon):
+
+```sh
+docker build --build-arg JOBS=2 -f lampOS/tools/virtual-lamp/Dockerfile -t lampos-virtual:local .
+(cd lampOS && LAMPOS_VIRTUAL_IMAGE=lampos-virtual:local tools/virtual-lamp-docker.sh --body mujoco)
+```
+
 **Linux, without a container** (Rust, Python 3.10+, Node 20+, EGL or OSMesa; about 7.5 GB; a cold build was 6 minutes on a free 20-core laptop):
 
 ```sh
@@ -38,6 +46,10 @@ target/debug/lamp-sim run "$LAMP_DIR" --bin-dir target/debug --listen 127.0.0.1:
 
 Stop with `kill %1 %2` and delete `$LAMP_DIR`. In other terminals: `export LAMP_DIR=... PORT=...` (same values) and `export PATH="$PWD/.vendor/lampOS/lampOS/target/debug:$PATH"`.
 (`tools/virtual-lamp.sh --body mujoco` is the one-command Linux twin of the container line, from the same branch; not run by me.)
+
+**A Mac, without a container:** the Linux lines above run on a Mac too (checked on macOS 26, Apple silicon, at `sim-2/mujoco-try`: pairing, say, gesture, light, `look`, and the
+watcher's greeting when the person walks in), with two changes: `MUJOCO_GL=cgl` in place of `egl`, and a Python that MuJoCo has a wheel for (`python3.12 -m venv tools/mujoco/.venv`
+worked; the newest Python may have none yet). Add `--camera` to the `lamp-sim run` line for the head camera's pictures. `tools/virtual-lamp.sh` itself still refuses a Mac.
 
 The physics is **not physics-true**: masses, friction and the camera mount are estimates, and the yaw, shoulder, elbow and roll directions are not measured on a real lamp.
 Known problems: none open on the current heads (earlier heads restarted `lamp-body` on a cold start and refused some head turns; they do not reproduce now).
@@ -110,9 +122,9 @@ into `.vendor/` and installs from it. Needs Python 3.10+, Node 20+ (OpenClaw its
 `target/debug/lamp-sim run "$LAMP_DIR" --bin-dir target/debug --listen 127.0.0.1:$PORT &` (from `.vendor/lampOS/lampOS`, after the build of step 1; `$LAMP_DIR` under a private `~/.lampsim`, not `/tmp`).
 Camera, microphone and NPU are off unless you start it with them. `kill` it and delete `$LAMP_DIR` to stop. The tag builds and runs this way (checked in a fresh folder on Linux, and on macOS 26, Apple silicon).
 
-**On macOS:** it builds and runs, pairs, speaks, gestures, lights and sends `person.arrived`, but every `look` (a head turn) is refused with `no_lease`. lamp-body lets only lamp-control hold the body, and knows its
-caller only on Linux (`crates/ipc/src/caller.rs`, `SO_PEERCRED`), so on a Mac it refuses; this is a gap in lampOS, not in the template, and the apps catch the refusal and carry on.
-macOS has no `timeout`; use `perl -e 'alarm 20; exec @ARGV' CMD` in scripts. (Checked on the lamp started with `lamp-sim run`; the 3D-page command `virtual-lamp.js` was not tried on a Mac.)
+**On macOS:** it builds and runs, pairs, speaks, gestures, lights, turns its head (`look`) and sends `person.arrived`. (Head turns were refused with `no_lease` on a Mac before
+lampOS named a caller there; that fix is in `lamp-voice` and in `sim-2/mujoco-try`.) The lamp speaks through the Mac's `say`: `lamp-sim run --real-voice` is refused on a Mac (lampOS #6811), with or without a relay key.
+macOS has no `timeout`; use `perl -e 'alarm 20; exec @ARGV' CMD` in scripts. (Checked on the lamp started with `lamp-sim run`.)
 
 ## OpenClaw drives the lamp
 
