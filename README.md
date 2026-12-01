@@ -42,7 +42,7 @@ Stop with `kill %1 %2` and delete `$LAMP_DIR`. In other terminals: `export LAMP_
 The physics is **not physics-true**: masses, friction and the camera mount are estimates, and the yaw, shoulder, elbow and roll directions are not measured on a real lamp.
 Known problems: none open on the current heads (earlier heads restarted `lamp-body` on a cold start and refused some head turns; they do not reproduce now).
 
-**Already set up and the lampOS branch moved?** `./scripts/update.sh` fetches `SDK_TAG` into `.vendor/lampOS` again and reinstalls the JavaScript SDK (the setup clone is `--depth 1` and never updates by itself); then rebuild the lamp as above.
+**Already set up and the lampOS branch moved?** `./scripts/update.sh` fetches `SDK_TAG` into `.vendor/lampOS` again, pulls the 3D model (git-lfs) and reinstalls the JavaScript SDK (the setup clone is `--depth 1` and never updates by itself); then rebuild the lamp as above.
 
 ## 2. Set up a relay key (optional)
 
