@@ -18,7 +18,7 @@ command -v docker >/dev/null 2>&1 || { echo "key-from-env: Docker is needed to s
 [ -d .vendor/lampOS/lampOS/tools ] || { echo "key-from-env: run ./scripts/setup.sh first (it fetches the lamp's code). .env left as it is." >&2; exit 2; }
 launcher=.vendor/lampOS/lampOS/tools/virtual-lamp-docker.sh
 build=()
-if ! docker image inspect lampos-virtual:local >/dev/null 2>&1; then
+if ! docker image inspect "${LAMPOS_VIRTUAL_IMAGE:-lampos-virtual:local}" >/dev/null 2>&1; then
   echo "key-from-env: building the virtual lamp first (about 25 minutes the first time), then the key is stored." >&2
   build=(--build)
 fi
