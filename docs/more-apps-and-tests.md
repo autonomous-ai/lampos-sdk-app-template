@@ -18,7 +18,7 @@ answers the protocol and records what it was asked. The smoke tests use them. It
 
 ## A real lamp
 
-The owner turns developer access on in the lamp's app and gives you a code: `lamp pair CODE --pin PIN --host HOST --name openclaw`. The owner
+The owner turns developer access on in the lamp's app and gives you a code: `lamp pair CODE --pin PIN --host HOST --name my-app`. The owner
 chooses the grants; the person at the lamp always wins (a hand on the head, "stop", privacy or sleep takes the body back).
 
 ## What to fill in

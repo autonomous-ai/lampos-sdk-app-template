@@ -26,18 +26,20 @@ cd .vendor/lampOS/lampOS && tools/virtual-lamp-docker.sh --build --body mujoco
 ./scripts/setup.sh
 ```
 
-**4. Pair.** Same command as for a real lamp. Ask for the `agent` grant too, so the first app can hand OpenClaw a task. In `.vendor/lampOS/lampOS`:
+**4. Pair.** Same command as for a real lamp. In `.vendor/lampOS/lampOS`:
 
 ```sh
-tools/virtual-lamp-docker.sh pair --name openclaw --grants body,light,speak,speech,look,hear,sound,air,device,notes,skills,agent
+tools/virtual-lamp-docker.sh pair --name my-app --grants body,light,speak,look,agent
 ```
 
 Then paste the line it prints in the template's folder, with `.venv/bin/` in front:
 
 ```sh
 export LAMPOS_HOME=$HOME/.lampos-template
-.venv/bin/lamp pair CODE --pin PIN --host 127.0.0.1 --port 7731 --name openclaw     # your printed line
+.venv/bin/lamp pair CODE --pin PIN --host 127.0.0.1 --port 7731 --name my-app     # your printed line
 ```
+
+`--name` is just a label for your program; `--grants` lists what it may do (move, light, speak, look...; `agent` = hand a job to OpenClaw).
 
 ## Your first app
 
