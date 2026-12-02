@@ -35,4 +35,4 @@ is plain text, but loading it into OpenClaw is untested.
 - **A feeling when something happened, not every few seconds:** a lamp that twitches reads as a machine.
 - Camera, microphone and speaker need grants the owner gives.
 - **The other way, the lamp's events handing work to OpenClaw, is the `agent.task` op** (in the pinned SDK, stable with the next promote; needs the `agent` grant, never pre-ticked): `app/watcher.py`'s `hand_to_openclaw` uses it
-  and says so on an older SDK. On the virtual lamp the brain is a stand-in until OpenClaw runs in the container (not yet).
+  and says so on an older SDK. In the virtual lamp's container the brain is the real OpenClaw; a lamp started by hand with `lamp-sim run ... --tasks` has a stand-in.

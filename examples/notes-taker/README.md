@@ -23,7 +23,7 @@ It prints `task.progress` as the brain works and `task.done` (the brain's last w
 ## Status
 
 - **`agent.task` (lampOS #9130) is in the SDK this template pins** (`SDK_TAG`, `sim-2/mujoco-try`, which has merged `lamp-voice`) and reaches stable with the next promote; an older SDK prints the brief and says so. It needs the `agent` grant, never pre-ticked: pair with `--grants` listing it and the defaults.
-- On the **virtual lamp** the brain is a stand-in that only shows the shape of the events ("stand-in brain on the virtual lamp: no real agent ran"). The real brain (OpenClaw) runs on a real lamp; on the virtual lamp it comes only once OpenClaw runs in the container, which is not the case yet.
-- Tested: the brief and the events on the fake lamp; the task path against the fake lamp and the virtual lamp's stand-in brain (see `tests/test_notes_taker.py`; skipped on an SDK without `agent_task`).
+- In the virtual lamp's **container** the brain is the real OpenClaw (as on a real lamp). A lamp started by hand with `lamp-sim run ... --tasks` has a stand-in that only shows the shape of the events ("stand-in brain on the virtual lamp: no real agent ran").
+- Tested: the brief and the events on the fake lamp; the task path against the fake lamp and the stand-in brain (see `tests/test_notes_taker.py`; skipped on an SDK without `agent_task`).
 - **With OpenClaw the answer text does not reach `task.done` yet:** the steps and the end arrive, but `result` comes back empty, so the example prints "finished:" with nothing after it. The brain still does the work.
 - A JavaScript twin is not written yet.

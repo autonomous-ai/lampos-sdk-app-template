@@ -6,7 +6,7 @@ It listens to the lamp for a while (who came and left, sounds, names heard, the 
 lamp's own brain (OpenClaw on the lamp) to "describe this and write it to my notes" with `agent.task`; then it prints the task's progress and its end.
 
 What goes in the brief is only text made from the lamp's events. No picture is ever taken or sent: the SDK offers no camera description, so the brief has none.
-`agent.task` is in the SDK this template pins (lampOS `lamp-voice`, #9130) and reaches stable with the next promote; an older SDK prints the brief and sends nothing. On the virtual lamp the brain is a stand-in (`lamp-sim run ... --tasks`) until OpenClaw runs in the container.
+`agent.task` is in the SDK this template pins (lampOS `lamp-voice`, #9130) and reaches stable with the next promote; an older SDK prints the brief and sends nothing. In the virtual lamp's container the brain is the real OpenClaw; a lamp started by hand with `lamp-sim run ... --tasks` has a stand-in.
 """
 
 import asyncio
