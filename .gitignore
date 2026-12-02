@@ -5,6 +5,7 @@
 *.key
 *.pem
 *pairing*
+!docs/pairing.md
 *.env
 .env*
 # Local installs.

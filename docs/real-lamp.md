@@ -16,7 +16,7 @@ scripts/check-lamp.sh                          # which lamp, what each app can d
 2. **In the app: add a developer computer.** Tick the grants: `body, light, speak, look, hear, sound, air, notes, speech`, and `agent` only if you want to hand OpenClaw a task (see below). No camera, microphone or speaker unless an app needs one. The app shows 8 digits and a long pin; both live 5 minutes and work once.
 3. **On this computer: `scripts/pair-lamp.sh lamp-xxxx.local`.** Type the name or address, then the code and the pin at the hidden prompts. Nothing is echoed or written down. If `lamp-xxxx.local` is not found (some Wi-Fi networks do not carry it), use the lamp's IP address.
 
-To forget a pairing: `.venv/bin/lamp unpair [LAMP_ID]` (the only paired lamp when no id is given). It removes it from this computer's `LAMPOS_HOME`; the lamp still lists this computer until its owner removes it in the app. It needs the lampOS branch `SDK_TAG` names to have `lamp unpair`: run `./scripts/update.sh` if it says it does not know the command.
+The commands in detail (virtual lamp and real lamp alike) are in [pairing.md](pairing.md). To forget a pairing: `.venv/bin/lamp unpair [LAMP_ID]` (the only paired lamp when no id is given). It removes it from this computer's `LAMPOS_HOME`; the lamp still lists this computer until its owner removes it in the app. It needs the lampOS branch `SDK_TAG` names to have `lamp unpair`: run `./scripts/update.sh` if it says it does not know the command.
 
 The computer must be on the lamp's own network: the door takes connections only from there (a router's guest or isolated Wi-Fi does not work). The camera and microphone grants are held to the same rule.
 
