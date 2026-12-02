@@ -15,11 +15,15 @@ git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/l
 git -C .vendor/lampOS lfs pull
 ```
 
-**2. Start the virtual lamp.** Run it in `.vendor/lampOS/lampOS`; the first build takes about 25 minutes. It prints a page address and a `lamp pair` line, and runs until Ctrl-C. The lamp's voice needs the team's [relay key](docs/relay-key.md).
+**2. Build the virtual lamp, set the relay key, start it.** Run these in `.vendor/lampOS/lampOS`. The first command builds the lamp (about 25 minutes the first time), then asks for the team's [relay key](docs/relay-key.md) at a hidden prompt: paste it there, never into a command line, a file or a chat. You set the key once per computer; it is kept in `~/.lampos-virtual/keys`.
 
 ```sh
-cd .vendor/lampOS/lampOS && tools/virtual-lamp-docker.sh --build --body mujoco
+cd .vendor/lampOS/lampOS
+tools/virtual-lamp-docker.sh --build keys set relay     # build, then the hidden prompt for the key
+tools/virtual-lamp-docker.sh --body mujoco              # start the lamp
 ```
+
+The start prints a page address and a `lamp pair` line, and runs until Ctrl-C. The key gives the lamp its voice, and OpenClaw and `app/think.py` use it too. Without a key the lamp still moves and lights up: skip the first command and start with `tools/virtual-lamp-docker.sh --build --body mujoco`. A key set while the lamp runs is read at its next start.
 
 **3. Install the SDK.** In a new terminal, in the template's folder.
 
