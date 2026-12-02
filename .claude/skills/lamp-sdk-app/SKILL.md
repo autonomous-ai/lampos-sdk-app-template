@@ -34,6 +34,8 @@ Run it with `.venv/bin/python -u app/yourapp.py`.
 ## Calls
 `light(colour, level, for_ms, pattern)` (a light lasts 30 s at most: `hold = await lamp.hold_light("orange", 3)` keeps one on, and `hold.stop()` ends it: `stop()` is a plain call, never `await` it); `light_off`; `light_rgb`; `ring(pixels)`; `gesture(name)`; `look(at=..., wait=True)` and `follow_hand()` (a look needs a body lease: `async with lamp.lease("body", why="..."):`); `move_poses`; `say(text)`; `sound`; `air()`; `notes`; `agent_task(text)` (see `lamp-openclaw`). `lamp.get("presence", "lamp")` reads state. A program stays connected while its light shows; stop an app with Ctrl-C, or in the background by its own pid (`kill`), never `pkill -f`; closing gives the lamp's own light back at once.
 
+**A look is held to the lamp's reach, on the virtual lamp as on a real one.** A plain `look` stays near the pose (yaw about 22 degrees, so `look(yaw=60)` ends at 22 and its `done` says `clamped: true`): it suits a glance. For a far look use `joints(lease, ms, yaw=..., pitch=...)` from home, which goes as far as the reach map allows. That is not a broken lamp.
+
 ## Grants
 The owner (the person pairing) decides: `body`, `light`, `speak`, `look`, `hear`, `sound`, `air`, `notes`, ... The camera, microphone, speaker and `agent` are never given unless asked (`--grants` at pairing). `.venv/bin/lamp hello` lists the grants. A call without its grant is refused `no_grant`: say so and tell the person to pair again with it.
 
