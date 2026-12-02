@@ -2,7 +2,7 @@
 
 OpenClaw is the brain; the lamp is its body. OpenClaw starts **lamp-mcp** (installed by `scripts/setup.sh`) and calls the
 lamp's tools: light, say, gesture, look, move, notes, camera, skills... (35 tools on a pairing with every grant on the virtual lamp;
-fewer with fewer grants). **This path works today.**
+fewer with fewer grants). **This path works today.** In the virtual lamp's container OpenClaw is already set up this way for you, with the lamp's say, light and look on a pairing of its own (you pair your own program separately); saying "ask the agent to ..." to the lamp hands work over (the full spoken yes-and-answer loop is not proven yet). The steps below are for running OpenClaw yourself.
 
 Checked once (30 Nov 2026): OpenClaw 2026.11.2 on Linux with a stand-in model on 127.0.0.1 started lamp-mcp from the entry below,
 listed its 35 tools, and a turn that called `lamp__lamp_say` reached the virtual lamp. **Not checked:** a real model choosing the
