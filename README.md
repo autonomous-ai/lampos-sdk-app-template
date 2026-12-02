@@ -8,7 +8,7 @@ Open this folder in Claude Code, Codex or Cursor (they read `CLAUDE.md`, `AGENTS
 
 1. `Set up the virtual lamp and run the first app. Follow the lamp-quickstart skill, and stop when it needs the relay key: I type that myself.`
 2. `Build me a lamp app that <what you want it to do>. Follow lamp-app-patterns and lamp-sdk-app, and test it on the virtual lamp.`
-3. `Ship my app to my lamp. Follow lamp-ship-app, check it first, and ask me before you push it.`
+3. `Ship the app in this folder to my lamp (if none is mine yet, ask me which example). Follow lamp-ship-app, check it first, and ask me before you push it.`
 
 The relay key and the lamp's pairing code are typed by you at hidden prompts, never pasted into the chat.
 
