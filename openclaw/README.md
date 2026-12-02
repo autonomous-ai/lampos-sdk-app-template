@@ -34,5 +34,5 @@ is plain text, but loading it into OpenClaw is untested.
 - **The person always wins:** a hand on the head, "stop", privacy or sleep takes the body back, and a refusal says why. Do not loop on one.
 - **A feeling when something happened, not every few seconds:** a lamp that twitches reads as a machine.
 - Camera, microphone and speaker need grants the owner gives.
-- **The other way, the lamp's events handing work to OpenClaw, is coming, not here:** `app/watcher.py` has the place for it
-  (`hand_to_openclaw`) and says "[coming]" until the SDK has the `agent.task` op.
+- **The other way, the lamp's events handing work to OpenClaw, is the `agent.task` op** (in lampOS `lamp-voice`, stable with the next promote; needs the `agent` grant, never pre-ticked): `app/watcher.py`'s `hand_to_openclaw` uses it
+  and says so when the pinned SDK does not have it yet.

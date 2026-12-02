@@ -57,4 +57,4 @@ def test_the_watcher_greets_once_and_says_what_is_coming(capsys):
 
     asyncio.run(go())
     out = capsys.readouterr().out
-    assert ("handed to OpenClaw" in out) if hasattr(Lamp, "agent_task") else ("[coming]" in out)  # the real call once #9130 is in the SDK
+    assert ("handed to OpenClaw" in out) if hasattr(Lamp, "agent_task") else ("not in this SDK yet" in out)  # the real call on an SDK with #9130

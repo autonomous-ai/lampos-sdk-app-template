@@ -6,7 +6,7 @@ It listens to the lamp for a while (who came and left, sounds, names heard, the 
 lamp's own brain (OpenClaw on the lamp) to "describe this and write it to my notes" with `agent.task`; then it prints the task's progress and its end.
 
 What goes in the brief is only text made from the lamp's events. No picture is ever taken or sent: the SDK offers no camera description, so the brief has none.
-`agent.task` needs lampOS #9130 (not merged yet); without it the brief is printed and nothing is sent.
+`agent.task` is in lampOS `lamp-voice` (#9130, train 1399) and reaches stable with the next promote; an SDK without it prints the brief and sends nothing.
 """
 
 import asyncio
@@ -90,8 +90,8 @@ async def gather(lamp: Lamp, seconds: float) -> Context:
 async def hand_to_brain(lamp: Lamp, brief: str, *, wait_s: float = 120) -> bool:
     """Ask the lamp's own brain (OpenClaw on the lamp; the call is the same for any brain the lamp runs) to write the brief to the owner's notes."""
     task_call = getattr(lamp, "agent_task", None)
-    if task_call is None:  # needs lampOS #9130
-        print("[needs #9130: agent.task is not in this SDK] the brief that would be sent:\n" + brief, flush=True)
+    if task_call is None:  # an SDK from before #9130
+        print("[agent.task is not in this SDK yet: it is in lamp-voice] the brief that would be sent:\n" + brief, flush=True)
         return False
     done = asyncio.Event()
 

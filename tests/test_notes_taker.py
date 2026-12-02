@@ -54,10 +54,10 @@ def test_without_agent_task_the_brief_is_printed_and_nothing_is_sent(capsys):
         pass
 
     sent = asyncio.run(nt.hand_to_brain(Old(), "Time: now\nNothing happened."))
-    assert sent is False and "needs #9130" in capsys.readouterr().out
+    assert sent is False and "agent.task is not in this SDK yet" in capsys.readouterr().out
 
 
-@pytest.mark.skipif(not hasattr(Lamp, "agent_task"), reason="needs lampOS #9130 (agent.task) in the SDK")
+@pytest.mark.skipif(not hasattr(Lamp, "agent_task"), reason="an SDK with agent.task (lampOS lamp-voice, #9130) is needed")
 def test_the_brief_goes_to_the_brain_and_the_end_is_printed(capsys):
     async def go():
         async with FakeLamp(grants="all") as fake:

@@ -20,13 +20,13 @@ GREET_EVERY_S = 60  # a lamp that twitches at every face reads as a machine
 async def hand_to_openclaw(lamp: Lamp, text: str) -> bool:
     """Give OpenClaw a task and hear how it goes.
 
-    COMING: the lamp op `agent.task` (a paired computer with the `agent` grant hands the lamp's own OpenClaw a task and
-    gets task.progress / task.done events) is not in the SDK this template pins, so this says so and returns False.
+    The lamp op `agent.task` (a paired computer with the `agent` grant hands the lamp's own OpenClaw a task and
+    gets task.progress / task.done events) is in lampOS `lamp-voice`; an SDK from before it has no `agent_task`, so this says so and returns False.
     What works today is the other direction: OpenClaw calls the lamp through lamp-mcp (openclaw/README.md).
     """
     task = getattr(lamp, "agent_task", None)
     if task is None:
-        print(f"[coming] would hand OpenClaw this task: {text!r}", flush=True)
+        print(f"[agent.task is not in this SDK yet] would hand OpenClaw this task: {text!r}", flush=True)
         return False
     try:
         answer = await task(text)
