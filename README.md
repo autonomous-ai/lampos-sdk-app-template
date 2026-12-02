@@ -130,6 +130,7 @@ Open `app/watcher.py` (about 50 lines) and change it: that is your first app. Th
 |---|---|---|
 | `openclaw/` | OpenClaw drives the lamp through **lamp-mcp** (35 tools: light, say, gesture, look, move, notes...) | **yes** (wiring checked with a stand-in model; a real model needs your key) |
 | `app/watcher.py` | an app that reacts to what happens in the room (a person arrives) with a quick move of its own, and hands thinking to OpenClaw | the reaction **yes** (run on a virtual lamp: `lamp-sim people 1` made the lamp nod its greeting and the app printed "[coming]"); handing a task to OpenClaw uses the lamp's `agent.task` op, **in `lamp-voice`** (train 1399) and in stable with the next promote; the pinned SDK has it once `sim-2/mujoco-try` has merged `lamp-voice`, until then the app says it is not in this SDK yet |
+| `app/think.py` | **your own program does the thinking**: a person arrives, it asks a model on the team's relay key for a one-line greeting, the lamp lights, says it and nods (no OpenClaw needed) | **yes** (the relay answered in about 1 s; the lamp part on the fake lamp: `tests/test_think.py`) |
 | `examples/lamp-only/` | the smallest lamp program, Python and JavaScript, no brain: connect, say, gesture, light, look, `person.facing`, refusals | **yes**, checked on the virtual lamp |
 | `examples/notes-taker/` | **example 1:** gathers what the lamp noticed (arrivals, sounds, the air, what it said), packs one plain-text brief, and asks the lamp's brain to describe it and write it to the owner's notes (`agent.task`) | the brief **yes** (run on the MuJoCo lamp); the hand-over uses `agent.task`, **in `lamp-voice`** (stable with the next promote; the pinned SDK has it once `sim-2/mujoco-try` has merged `lamp-voice`), tested on the fake lamp of an SDK that has it |
 | `examples/02-coming/` | example 2: to be defined | placeholder |
@@ -152,10 +153,33 @@ macOS has no `timeout`; use `perl -e 'alarm 20; exec @ARGV' CMD` in scripts. (Ch
 Follow `openclaw/README.md` (install OpenClaw, put `openclaw.json.example` in its config, `openclaw mcp probe`, give it a model), then the prompts in
 `openclaw/prompts.md`: the lamp's light, body and voice answer on the virtual lamp.
 
+## Thinking in your own program
+
+OpenClaw is the lamp's brain in this template, but it is not needed for a lamp that thinks: your own program can ask a model and drive the lamp with the answer.
+`app/think.py` is the smallest one: when a person arrives, it asks the model for a one-line hello that fits the time of day, and the lamp lights warm at once, says the line and nods.
+
+```sh
+.venv/bin/python -u app/think.py            # waits for a person to arrive (once a minute at most)
+.venv/bin/python -u app/think.py --once     # one greeting now, then exit
+```
+
+It needs the team's relay key (step 2: `lamp-sim keys set relay`), which it reads from the same key file the virtual lamp's voice uses (`~/.lampos-virtual/keys/voice-keys.toml`, `[relay] key`; or `LAMPOS_VOICE_KEYS_FILE`).
+The key is **never printed, logged or put in a command line**: it goes only to the relay, over https, as the lamp's own voice sends it. Do the same in your own code: read it from the file, send it as the bearer token, keep it out of `print`.
+
+How it asks, so you can change it (`ask()` and `greeting()` in the file):
+- the relay's chat is OpenAI-compatible: `POST https://campaign-api.autonomous.ai/api/v1/ai/v1/deepseek/chat/completions`, `Authorization: Bearer <key>`, a JSON body with `model` `deepseek-flash`, `messages`, `stream: false` and `thinking: {"type": "disabled"}` (an answer now, not a long think);
+- it sends its own `User-Agent`: the relay's edge refuses Python's default one (403, "error code: 1010");
+- the call runs off the event loop (`asyncio.to_thread`), so the lamp keeps answering while the model thinks (about a second);
+- the lamp's light comes at once, before the model answers: the lamp noticed. If the relay is down or refuses the key, the program says so (without the key) and the lamp stays quiet;
+- the model's line is cut to one short line, so a long or marked-up answer is not read out.
+
+Change `greeting()` for another reaction, or call `ask(relay, system, user)` from your own handlers (a sound, the air, a note) and drive the lamp with the answer.
+
 ## Run the other apps
 
 ```sh
 .venv/bin/python -u app/watcher.py                      # greets a person who arrives, once a minute at most
+.venv/bin/python -u app/think.py                        # the same, but your program asks the relay's model for the line (see "Thinking in your own program")
 lamp-sim people 0 "$LAMP_DIR"; sleep 6; lamp-sim people 1 "$LAMP_DIR"    # make someone arrive: an arrival needs 5 s of nobody first
 (cd examples/lamp-only/js && node app.mjs --once)       # the JavaScript twin
 LAMPOS_HOME=$LAMPOS_HOME ./scripts/check-virtual.sh     # both lamp-only apps, once, on the virtual lamp
