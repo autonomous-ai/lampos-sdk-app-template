@@ -3,7 +3,7 @@
 ```sh
 .venv/bin/python -u app/watcher.py                      # greets a person who arrives, once a minute at most
 .venv/bin/python -u app/think.py                        # the same, but your program asks the relay's model for the line (see [think.md](think.md))
-tools/virtual-lamp-docker.sh sim people 0; sleep 6; tools/virtual-lamp-docker.sh sim people 1    # make someone arrive: run in .vendor/lampOS/lampOS; an arrival needs 5 s of nobody first. Also: sim air co2_ppm=1500, sim hear "good night lamp", sim sound door
+scripts/lamp.sh sim people 0; sleep 6; scripts/lamp.sh sim people 1    # make someone arrive: run in .vendor/lampOS/lampOS; an arrival needs 5 s of nobody first. Also: sim air co2_ppm=1500, sim hear "good night lamp", sim sound door
 (cd examples/lamp-only/js && node app.mjs --once)       # the JavaScript twin
 LAMPOS_HOME=$LAMPOS_HOME ./scripts/check-virtual.sh     # both lamp-only apps, once, on the virtual lamp
 .venv/bin/pytest -q                                     # smoke tests on the fake lamp

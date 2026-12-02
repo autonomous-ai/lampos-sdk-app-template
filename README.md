@@ -10,9 +10,9 @@ Build an app for a lampOS lamp with the SDK (Python or JavaScript) against a **v
    git lfs install && git clone https://github.com/autonomous-ai/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
    ```
 
-2. **Put the relay key in `.env`**: `cp .env.example .env`, then type the key after `RELAY_KEY=` in your own editor. `.env` stays as it is (it can hold other things): the agent is told never to read it, and setup copies only the key into the lamp's key store. No key? Skip this: the lamp moves and lights up, without a voice.
+2. **Put your key in `.env`** (or tell your agent to): `cp .env.example .env`, then type the key after `RELAY_KEY=`. No key? Skip this: the lamp moves and lights up, without a voice.
 
-3. **Paste the setup prompt:** `Set up the virtual lamp and run the first app. Follow the lamp-quickstart skill.`
+3. **Start the lamp: `scripts/lamp.sh`**, or paste `Set up the virtual lamp and run the first app. Follow the lamp-quickstart skill.` One command does what is missing (SDK, lamp code, the build: about 25 minutes the first time), stores the key from `.env`, starts the lamp and prints the page link and the pairing line. Edit the key later, run it again. Ports and the lamp's name go in `.env` too (`.env.example`).
 
 Then, one at a time:
 
@@ -37,7 +37,7 @@ Then build, key, start and pair the lamp: [docs/setup.md](docs/setup.md) (the bu
 
 ```sh
 .venv/bin/python -u app/watcher.py
-tools/virtual-lamp-docker.sh sim people 1           # in .vendor/lampOS/lampOS: someone walks in
+scripts/lamp.sh sim people 1                        # someone walks in
 ```
 
 ## Next

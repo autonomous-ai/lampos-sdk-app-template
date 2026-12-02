@@ -6,7 +6,7 @@ It is shown to you and nowhere else (not in a log, not in a file).
 **Container (Mac, Linux):** the start printed the line. For a new one (name it for your program, e.g. `my-app`):
 
 ```sh
-tools/virtual-lamp-docker.sh pair --name my-app     # run in .vendor/lampOS/lampOS; prints:  lamp pair 12345678 --pin <64 hex> --host 127.0.0.1 --port 7731 --name my-app
+scripts/lamp.sh pair --name my-app                  # run in the template's folder; prints:  lamp pair 12345678 --pin <64 hex> --host 127.0.0.1 --port 7731 --name my-app
 ```
 
 (`tools/virtual-lamp.sh pair` is the same for the native launcher. The page's corner has an "add a computer" button that shows the same line.) Run the printed line where the SDK is, in this folder

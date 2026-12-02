@@ -5,7 +5,7 @@ The virtual lamp is the real lamp's software on your computer; its body is a MuJ
 ## In a container (Mac and Linux)
 
 ```sh
-tools/virtual-lamp-docker.sh --build --body mujoco      # builds the image (20 to 25 minutes the first time), starts the lamp, prints the page address and a pairing line
+scripts/lamp.sh --build --body mujoco      # builds the image (20 to 25 minutes the first time), starts the lamp, prints the page address and a pairing line
 ```
 
 **Run it in `.vendor/lampOS/lampOS`**, where step 1 of the quick start left you (in a new terminal `cd` there first: the template's own folder has no `tools/`). `--build` may stand anywhere among the arguments. `--build` tags the image `lampos-virtual:local`; `LAMPOS_VIRTUAL_IMAGE=<tag>` names the image to build or run instead. It compiles with as many jobs as the memory Docker has allows (one per 3 GB: two on Docker Desktop's default 6 GB), so nothing needs setting; `LAMPOS_BUILD_JOBS=N` only overrides it. Leave it running: Ctrl-C stops it and removes the container. It prints the page address, `http://localhost:PORT/` (no key: the page answers only to this computer, and only to its own address; open it there), then the

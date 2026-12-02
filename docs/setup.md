@@ -1,6 +1,6 @@
 # Set up by hand
 
-The steps the agent prompts follow, one by one (the `lamp-quickstart` skill has the same). Paths are in the template's folder unless a step says otherwise.
+**The short way: `scripts/lamp.sh`** does steps 1 to 3 below for you (SDK, lamp code, the build, the key from `.env`, the start) and prints the page link and the pairing line (step 4 pairs). The steps one by one, if you want them or it stopped: (the `lamp-quickstart` skill has the same). Paths are in the template's folder unless a step says otherwise.
 
 <a id="needs"></a>**Needs:** git and git-lfs, Python 3.10+ with venv (Ubuntu: `sudo apt install python3-venv`), Docker, and Node 20+ if you want the JavaScript SDK.
 
@@ -23,17 +23,17 @@ git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/l
 git -C .vendor/lampOS lfs pull
 ```
 
-**2. Build the lamp, give it the team's [relay key](docs/relay-key.md), start it.** In `.vendor/lampOS/lampOS`, one line at a time (the key prompt would take a pasted next line as the key).
+**2. Build the lamp, give it the team's [relay key](relay-key.md), start it.** In the template's folder, one line at a time (the key prompt would take a pasted next line as the key). `scripts/lamp.sh` is the lampOS launcher run from here: with a `.env` it also stores the `RELAY_KEY=` line quietly at every start (an unchanged key does nothing, a changed one is stored again) and passes the launcher's own `LAMPOS_*` settings from it (see `.env.example`).
 
 ```sh
-cd .vendor/lampOS/lampOS && tools/virtual-lamp-docker.sh --build keys set relay    # builds (about 25 minutes the first time), then asks for the key, hidden
+scripts/lamp.sh --build keys set relay    # builds (about 25 minutes the first time), then asks for the key, hidden (or put it in .env: see below)
 ```
 
 ```sh
-tools/virtual-lamp-docker.sh --body mujoco    # starts the lamp: prints a page address and a `lamp pair` line; Ctrl-C stops it
+scripts/lamp.sh --body mujoco    # starts the lamp: prints a page address and a `lamp pair` line; Ctrl-C stops it
 ```
 
-No key? The lamp still moves and lights up: build and start with `tools/virtual-lamp-docker.sh --build --body mujoco` instead.
+No key? The lamp still moves and lights up: build and start with `scripts/lamp.sh --build --body mujoco` instead.
 
 **3. Install the SDK.** In a new terminal, in the template's folder.
 
@@ -41,10 +41,10 @@ No key? The lamp still moves and lights up: build and start with `tools/virtual-
 ./scripts/setup.sh
 ```
 
-**4. Pair.** Same command as for a real lamp. In `.vendor/lampOS/lampOS`:
+**4. Pair.** Same command as for a real lamp:
 
 ```sh
-tools/virtual-lamp-docker.sh pair --name my-app --grants body,light,speak,look,hear,sound,air,notes,agent
+scripts/lamp.sh pair --name my-app --grants body,light,speak,look,hear,sound,air,notes,agent
 ```
 
 Then paste the line it prints in the template's folder, with `.venv/bin/` in front:
@@ -56,6 +56,6 @@ export LAMPOS_HOME=$HOME/.lampos-template
 
 `--name` is just a label for your program; `--grants` lists what it may do (move, light, speak, look, hear, notes...; `agent` = hand a job to OpenClaw). This list covers every app here; add `camera` for an app that reads the lamp's camera. Pair again on the same `LAMPOS_HOME` to change it.
 
-**The relay key from `.env`:** `./scripts/setup.sh` (or `./scripts/key-from-env.sh`) reads the `RELAY_KEY=` line of `.env`, stores it in `~/.lampos-virtual/keys` through the lamp's own `keys set relay --stdin`, and leaves `.env` untouched (it may hold other things). Run again, it stays quiet while the key is unchanged and stores the new one when you change it. Agents are told never to read `.env` (`CLAUDE.md`, `.claude/settings.json`).
+**The relay key and settings from `.env`:** `scripts/lamp.sh` calls `./scripts/key-from-env.sh` at every start: it reads the `RELAY_KEY=` line of `.env` (or a `RELAY_KEY` in your environment) and stores it in `~/.lampos-virtual/keys` through the lamp's own `keys set relay --stdin`, so editing the key in `.env` takes effect at the next start. An unchanged key does nothing; `.env` is only read, never changed. The same `lamp.sh` passes `LAMPOS_DOOR_PORT`, `LAMPOS_PAGE_PORT`, `LAMPOS_VIRTUAL_NAME`, `LAMPOS_VIRTUAL_HOME` and `LAMPOS_VIRTUAL_IMAGE` from `.env` to the launcher (only these; commented in `.env.example`; a name already set in your shell wins; the key is never passed on). `.env` is gitignored.
 
 Then run [your first app](../README.md#your-first-app).
