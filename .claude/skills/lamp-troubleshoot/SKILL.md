@@ -1,7 +1,7 @@
 ---
 name: lamp-troubleshoot
 description: >-
-  Use when something is wrong with the virtual lamp or an app: the build is killed, the voice stops, the lamp will not look, a call is refused, the app cannot connect or pair, the page is blank or asks for a key, a port is taken, the key is refused. First aid and a one-line FAQ.
+  Use when something is wrong with the virtual lamp or an app: the build is killed, the voice stops or never starts (a key set while the lamp runs), the lamp will not look, a call is refused, the app cannot connect or pair, the page is blank or asks for a key, a port is taken, the key is refused. First aid and a one-line FAQ.
 ---
 
 # First aid
@@ -11,6 +11,7 @@ Before anything else: read the exact message. A lamp's refusal says why. **Never
 | Problem | Fix |
 |---|---|
 | The build is killed (6 GB Docker) | Give Docker more memory (Settings, Resources) and run it again: the build picks its compile jobs from Docker's memory itself. `LAMPOS_BUILD_JOBS=1` only overrides it. |
+| The key is set but the lamp has no voice ("say this" is silent) | The lamp reads the key only when it starts, so a key set while it runs is not used yet: Ctrl-C the lamp and start it again (no `--build`: seconds), then **pair again** (a restarted lamp has a new identity). The start says which voice it took: `real voice started` (the key is in use) or `... using the stand-in voice` (no key found). |
 | The voice stops after a while | Refresh the page, then Ctrl-C and start the lamp again; rebuild with `--build` once so the image has the voice fix. Without a relay key the lamp has no voice by design. |
 | "a voice service refused this lamp's key" | The key must be the team's **relay key**, not a DeepSeek or OpenAI key: `tools/virtual-lamp-docker.sh keys set relay` (hidden prompt, run in `.vendor/lampOS/lampOS`, on its own), then restart the lamp. If the whole step 2 block was pasted at once, the key may be a command line: run it again. |
 | The lamp will not look / "the eye is shut" | The lamp's camera must be on, and a program that wants the picture is paired with the `camera` grant (`--grants body,light,look,camera`). |
