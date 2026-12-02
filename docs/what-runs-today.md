@@ -10,5 +10,7 @@
 | `examples/02-coming/` | example 2: to be defined | placeholder |
 | `tests/`, `examples/lamp-only/js/test/` | smoke tests against the fake lamp (fast, no hardware) | **yes** |
 
+**With OpenClaw the answer text does not reach `task.done` yet:** an app sees the task's steps and its end, but the brain's words come back as an empty `result`.
+
 **Pinned to** the lampOS ref in `SDK_TAG` (today the integration branch `sim-2/mujoco-try`). The SDKs are not on PyPI or npm yet, so `scripts/setup.sh` clones that tag
 into `.vendor/` and installs from it. Needs Python 3.10+ with venv, git and git-lfs; Node 20+ for the JavaScript SDK (OpenClaw itself: Node 24.16+).
