@@ -9,7 +9,7 @@ The virtual lamp's body is a physics simulation (MuJoCo): the real lamp software
 `SDK_TAG` names the lampOS branch this template is tested against (`sim-2/mujoco-try`, an integration branch with the MuJoCo lamp, until it is in a stable tag).
 
 ```sh
-git clone https://github.com/danieltran-hub/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
+git clone https://github.com/autonomous-ai/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
 git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/lampOS.git .vendor/lampOS    # lampOS at SDK_TAG
 cd .vendor/lampOS/lampOS && git lfs pull                                                                  # the lamp's 3D model is an LFS file
 ```
