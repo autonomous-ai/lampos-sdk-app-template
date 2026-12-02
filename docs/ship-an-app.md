@@ -110,6 +110,22 @@ For any lamp, not just yours. The review is by people, and an owner installs fro
 
 The Store's refusals and what each means are a table in the SDK README ("The Store's refusals"): `lamp_package_invalid` (fix what the message names), `skill_version_exists` (raise `version`), `skill_name_exists` (another account owns the name: choose another), `skill_media_invalid` (icon or cover is the wrong PNG size), `developer_*_limit` (try tomorrow), `unreachable` (try later).
 
+## 6. After it is installed: list, update, remove, status
+
+What the SDK really has, and what it does not:
+
+| you want to | on your own lamp (pushed) | through the Store |
+|---|---|---|
+| see what is installed | `lamp app list`: **only the apps this computer pushed**, one line each: name, version, running or stopped | `lamp app status`: your submissions (id, name and version, review, listing, the reviewer's note). **No command lists what is installed on a lamp from the Store**; the owner sees that in the phone app |
+| update | raise `version` in `app.json` and `lamp app push` again: it **replaces** the app (any version, even an older one) | raise `version`, check, `lamp app submit` again: a review and a signing again, and a lamp installs only a **newer** version than it has. The owner's yes is asked for an update too (only what is newly asked, such as a new grant, is said back). How a lamp learns a new Store version is not described by the SDK |
+| remove | `lamp app remove NAME` (only your own pushed apps), or the owner in the phone app | **no developer command.** The owner removes it in the phone app |
+| stop and start | none from the computer; the owner stops or starts it in the phone app | same |
+| go public | not a thing: a pushed app is for your lamp only | `lamp app request-public ID` after `approved`; staff decide. Asking again changes nothing |
+| withdraw, unlist or make private again | not a thing | **does not exist** in the SDK or the Store's developer calls: you can only ask to go public, never take it back. Ask the Store's staff |
+| delete a submission | not a thing | **does not exist** |
+
+`lamp app status` states: review `pending`, `approved` or `rejected` (with the reviewer's note); listing `unlisted` or `public`; and "public asked" once you asked. `lamp app list` and `lamp app remove` need the real lamp paired with `skills` (section 4); `status` and `request-public` need `lamp login`.
+
 ## What was tried for this page, and what was not
 
 Tried, with the SDK at lampOS `sim-2/mujoco-try` 2611b3bf93: `lamp app check` and `lamp app pack` on the greeter and on its packed tar; the greeter running as an installed app against the fake lamp's app socket (`FakeLamp(app=True)`); a push, list and remove on the fake lamp; and a push to the virtual lamp, which refused as above. **Not tried:** a push to a real lamp, `lamp login` and `lamp app submit` (they need a lamp with apps on, and your account and the Store).
