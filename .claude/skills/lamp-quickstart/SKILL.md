@@ -6,7 +6,7 @@ description: >-
 
 # Lamp quick start
 
-The virtual lamp is the real lamp software on this computer with a simulated body. The steps are the template's `README.md` (read it for more). Needs git **and git-lfs** ("git: 'lfs' is not a git command" means it is missing), Python 3.10+, Node 20+, Docker; run them top to bottom and tell the person what each step is doing. **Never ask the person to paste a pairing code, pin or key into the chat.**
+The virtual lamp is the real lamp software on this computer with a simulated body. The steps are the template's `README.md` (read it for more). Needs git **and git-lfs** ("git: 'lfs' is not a git command" means it is missing), Python 3.10+ with venv (Ubuntu: `sudo apt install python3-venv`), Node 20+ only for the JavaScript SDK (`setup.sh` skips it with a note), Docker; run them top to bottom and tell the person what each step is doing. **Never ask the person to paste a pairing code, pin or key into the chat.**
 
 1. **Get the lamp's code** (in the template's folder):
    ```sh

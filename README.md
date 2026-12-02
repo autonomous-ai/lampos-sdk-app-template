@@ -7,7 +7,7 @@ A lampOS lamp is a small robot desk lamp: a head that turns, a ring of 32 lights
 
 The virtual lamp's body is a physics simulation (MuJoCo): the real lamp software runs on it, the lamp stands in a small room, and a person walks in.
 `SDK_TAG` names the lampOS branch this template is tested against (`sim-2/mujoco-try`, an integration branch with the MuJoCo lamp, until it is in a stable tag).
-**You need:** git **and git-lfs** (the lamp's 3D model is an LFS file: `git: 'lfs' is not a git command` means git-lfs is missing), Python 3.10+, Node 20+, and for the container path Docker (Docker Desktop on a Mac).
+**You need:** git **and git-lfs** (the lamp's 3D model is an LFS file: `git: 'lfs' is not a git command` means git-lfs is missing), Python 3.10+ **with venv** (Ubuntu or Debian: `sudo apt install python3-venv`; `setup.sh` stops with that line if it is missing), Node 20+ (only for the JavaScript SDK: `setup.sh` skips that step with a note when Node is missing), and for the container path Docker (Docker Desktop on a Mac). `./scripts/setup.sh` says all of this before it starts.
 
 ```sh
 git clone https://github.com/autonomous-ai/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
@@ -138,7 +138,7 @@ Open `app/watcher.py` (about 50 lines) and change it: that is your first app. Th
 | `tests/`, `examples/lamp-only/js/test/` | smoke tests against the fake lamp (fast, no hardware) | **yes** |
 
 **Pinned to** the lampOS ref in `SDK_TAG` (today the integration branch `sim-2/mujoco-try`). The SDKs are not on PyPI or npm yet, so `scripts/setup.sh` clones that tag
-into `.vendor/` and installs from it. Needs Python 3.10+, Node 20+ (OpenClaw itself: Node 24.16+), git and git-lfs.
+into `.vendor/` and installs from it. Needs Python 3.10+ with venv, git and git-lfs; Node 20+ for the JavaScript SDK (OpenClaw itself: Node 24.16+).
 
 ## Start the lamp without the 3D page
 
@@ -186,6 +186,8 @@ lamp-sim people 0 "$LAMP_DIR"; sleep 6; lamp-sim people 1 "$LAMP_DIR"    # make 
 LAMPOS_HOME=$LAMPOS_HOME ./scripts/check-virtual.sh     # both lamp-only apps, once, on the virtual lamp
 .venv/bin/pytest -q                                     # smoke tests on the fake lamp
 ```
+
+**Stopping an app:** Ctrl-C in the terminal it runs in. One you started in the background: stop it by its own process id (`kill %1`, or the pid you noted), never `pkill -f 'name'` or `killall`: the pattern matches its own shell and other people's programs on a shared computer.
 
 ## Footnote: the fake lamp, for unit tests
 
