@@ -21,13 +21,13 @@ The virtual lamp is the real lamp software on this computer with a simulated bod
    It prints the page address (`http://localhost:PORT/`, no key) and one line starting `lamp pair`.
 3. **Voice key (optional).** The lamp has a voice only with the team's relay key. The person types it at a hidden prompt, before starting the lamp (or restart it after): `tools/virtual-lamp-docker.sh keys set relay` (in `.vendor/lampOS/lampOS`). Never put a key in a file, a command line or this chat. Without it the lamp still moves and lights up.
 4. **Install the SDK** (template's folder): `./scripts/setup.sh` (Python SDK and `lamp-mcp` into `.venv/`, the JavaScript SDK into `examples/lamp-only/js`). After the lampOS branch moves: `./scripts/update.sh`.
-5. **Pair.** Same command as for a real lamp. The person runs the printed line themselves with `.venv/bin/` in front (a code lives 5 minutes; `tools/virtual-lamp-docker.sh pair --name openclaw` prints a new one, from the lampOS folder of step 1):
+5. **Pair.** Same command as for a real lamp. The person runs the printed line themselves with `.venv/bin/` in front (a code lives 5 minutes; `tools/virtual-lamp-docker.sh pair --name openclaw --grants body,light,speak,speech,look,hear,sound,air,device,notes,skills,agent` prints a new one, in `.vendor/lampOS/lampOS`; the `agent` grant lets `app/watcher.py` and the notes-taker hand OpenClaw a task, and without it they print what they would ask):
    ```sh
    export LAMPOS_HOME=$HOME/.lampos-template
    .venv/bin/lamp pair CODE --pin PIN --host 127.0.0.1 --port 7731 --name openclaw    # the printed line
    .venv/bin/lamp hello        # lists what this computer may do (its grants)
    ```
    The default pairing has no camera, microphone, speaker or `agent` grant; ask with `--grants body,light,look,camera` when needed.
-6. **First app:** `.venv/bin/python -u app/watcher.py`. When a person arrives in the room the lamp nods. In the container nobody walks in by itself: use the page's microphone or buttons. On a by-hand lamp: `lamp-sim people 0 "$LAMP_DIR"`, wait 6 s, `lamp-sim people 1 "$LAMP_DIR"`.
+6. **First app:** `.venv/bin/python -u app/watcher.py`. When a person arrives in the room the lamp nods. In the container nobody walks in by itself: `tools/virtual-lamp-docker.sh sim people 1` in `.vendor/lampOS/lampOS` (once the pinned branch has `sim`; also `sim air co2_ppm=1500`, `sim hear "good night lamp"`), or use the page's microphone or buttons. Never type the lamp's folder for the container: `sim` finds it. On a by-hand lamp (no container): `lamp-sim people 0 "$LAMP_DIR"`, wait 6 s, `lamp-sim people 1 "$LAMP_DIR"`. Without the `agent` grant the watcher prints `would ask OpenClaw: ...` and says to pair with `--grants ...,agent`.
 
 Then: `lamp-sdk-app` (change the app), `lamp-app-patterns` (ideas), `lamp-openclaw` (the brain), `lamp-troubleshoot` (when something breaks).

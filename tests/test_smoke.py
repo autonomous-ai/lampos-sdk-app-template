@@ -4,6 +4,8 @@ import asyncio
 import importlib.util
 import pathlib
 
+import pytest
+
 from lampos import Lamp
 from lampos.testing import FakeLamp
 
@@ -58,3 +60,22 @@ def test_the_watcher_greets_once_and_says_what_is_coming(capsys):
     asyncio.run(go())
     out = capsys.readouterr().out
     assert ("handed to OpenClaw" in out) if hasattr(Lamp, "agent_task") else ("not in this SDK yet" in out)  # the real call on an SDK with #9130
+
+
+@pytest.mark.skipif(not hasattr(Lamp, "agent_task"), reason="an SDK with agent.task is needed")
+def test_without_the_agent_grant_the_watcher_says_what_it_would_ask(capsys):
+    watcher = importlib.util.module_from_spec(
+        spec2 := importlib.util.spec_from_file_location("watcher", pathlib.Path(__file__).parent.parent / "app/watcher.py")
+    )
+    spec2.loader.exec_module(watcher)
+
+    async def go():
+        async with FakeLamp(grants=("look", "body")) as fake:  # no `agent`
+            lamp = await fake.connect()
+            await watcher.run(lamp, stay=False)
+            await fake.emit("person.arrived", count=1, near=0.4)
+            await asyncio.sleep(0.3)
+
+    asyncio.run(go())
+    out = capsys.readouterr().out
+    assert "would ask OpenClaw: 'Someone just arrived." in out and "--grants ...,agent" in out
