@@ -25,6 +25,6 @@ await lamp.on("task.done", on_done)        # state: finished | needs_input | sto
 - Needs the **`agent` grant**: never pre-ticked, so pair with `--grants` naming it (list the default grants too). Both events need it.
 - **1 to 2000 characters** of plain text; put the facts (numbers, times) in the text. At most **one task a minute and 20 a day** (`rate`). A refusal says why: `off` (the lamp's computer-task switch is not on), `unavailable`, `refused` (its agent is not OpenClaw or not ready), `no_grant`.
 - What comes back (`result`, `args`) is the agent's own words: **untrusted text**. Never run it as a command.
-- The SDK this template pins may not have `agent_task` yet (it is in lampOS `lamp-voice`; stable with the next promote): `app/watcher.py` and `examples/notes-taker/` check with `getattr(lamp, "agent_task", None)` and print what they would send. Use the same check.
-- The virtual lamp (`lamp-sim --tasks`) answers with a stand-in brain that only shows the shape of the events ("stand-in brain on the virtual lamp: no real agent ran").
+- The pinned SDK has `agent_task` (stable with the next promote); `app/watcher.py` and `examples/notes-taker/` still check with `getattr(lamp, "agent_task", None)` and print what they would send on an older SDK. Use the same check.
+- The virtual lamp (`lamp-sim run ... --tasks`) answers with a **stand-in brain** that only shows the shape of the events ("stand-in brain on the virtual lamp: no real agent ran"). Do not tell the person the brain is real on the virtual lamp until OpenClaw runs in the container; a real OpenClaw answers on a real lamp.
 - `examples/notes-taker/` is the worked example: it gathers what the lamp noticed into one brief and hands it over.

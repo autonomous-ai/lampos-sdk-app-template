@@ -21,7 +21,7 @@ async def hand_to_openclaw(lamp: Lamp, text: str) -> bool:
     """Give OpenClaw a task and hear how it goes.
 
     The lamp op `agent.task` (a paired computer with the `agent` grant hands the lamp's own OpenClaw a task and
-    gets task.progress / task.done events) is in lampOS `lamp-voice`; an SDK from before it has no `agent_task`, so this says so and returns False.
+    gets task.progress / task.done events) is in the pinned SDK (lampOS `lamp-voice`, merged into `sim-2/mujoco-try`); an SDK from before it has no `agent_task`, so this says so and returns False.
     What works today is the other direction: OpenClaw calls the lamp through lamp-mcp (openclaw/README.md).
     """
     task = getattr(lamp, "agent_task", None)

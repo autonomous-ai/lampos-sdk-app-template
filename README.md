@@ -7,6 +7,7 @@ A lampOS lamp is a small robot desk lamp: a head that turns, a ring of 32 lights
 
 The virtual lamp's body is a physics simulation (MuJoCo): the real lamp software runs on it, the lamp stands in a small room, and a person walks in.
 `SDK_TAG` names the lampOS branch this template is tested against (`sim-2/mujoco-try`, an integration branch with the MuJoCo lamp, until it is in a stable tag).
+**You need:** git **and git-lfs** (the lamp's 3D model is an LFS file: `git: 'lfs' is not a git command` means git-lfs is missing), Python 3.10+, Node 20+, and for the container path Docker (Docker Desktop on a Mac).
 
 ```sh
 git clone https://github.com/autonomous-ai/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
@@ -20,7 +21,7 @@ cd .vendor/lampOS/lampOS && git lfs pull                                        
 tools/virtual-lamp-docker.sh --build --body mujoco      # builds the image (20 to 25 minutes the first time), starts the lamp, prints the page address and a pairing line
 ```
 
-`--build` may stand anywhere among the arguments. It compiles with as many jobs as the memory Docker has allows (one per 3 GB: two on Docker Desktop's default 6 GB), so nothing needs setting; `LAMPOS_BUILD_JOBS=N` only overrides it. Leave it running: Ctrl-C stops it and removes the container. It prints the page address, `http://localhost:PORT/` (no key: the page answers only to this computer, and only to its own address; open it there), then the
+**Run it in `.vendor/lampOS/lampOS`**, where step 1 left you (in a new terminal `cd` there first: the template's own folder has no `tools/`). `--build` may stand anywhere among the arguments. `--build` tags the image `lampos-virtual:local`; `LAMPOS_VIRTUAL_IMAGE=<tag>` names the image to build or run instead. It compiles with as many jobs as the memory Docker has allows (one per 3 GB: two on Docker Desktop's default 6 GB), so nothing needs setting; `LAMPOS_BUILD_JOBS=N` only overrides it. Leave it running: Ctrl-C stops it and removes the container. It prints the page address, `http://localhost:PORT/` (no key: the page answers only to this computer, and only to its own address; open it there), then the
 pairing line of **step 4**, the same command a real lamp takes. Ports taken? `LAMPOS_DOOR_PORT=N LAMPOS_PAGE_PORT=N`.
 
 **The page** is a few plain buttons (no STOP: that stays on a real lamp). Its corner has "add a computer", which prints a new pairing line. The page is also the lamp's microphone and speaker (the browser asks for the microphone once; the real voice needs the relay key of step 2), and the room's camera wall is the browser's camera, only when you click "camera wall" and the browser allows it: the picture is drawn on the wall and kept nowhere. The container has no host camera or microphone of its own. The lamp's body is the real one with a real V1 lamp's reach, and its voice rides out hiccups as a real lamp's does.
@@ -52,7 +53,7 @@ Known problems: none open on the current heads (earlier heads restarted `lamp-bo
 The relay key gives the virtual lamp a real voice. It stays on your machine, in a file only you can read.
 
 ```sh
-tools/virtual-lamp-docker.sh keys set relay     # container: a hidden prompt, kept in ~/.lampos-virtual/keys; do this before starting the lamp
+tools/virtual-lamp-docker.sh keys set relay     # container, run in .vendor/lampOS/lampOS: a hidden prompt, kept in ~/.lampos-virtual/keys; do this before starting the lamp
 lamp-sim keys set relay                         # Linux by hand: the same prompt (lamp-sim is in .vendor/lampOS/lampOS/target/debug)
 ```
 
@@ -84,7 +85,7 @@ It is shown to you and nowhere else (not in a log, not in a file).
 **Container (Mac, Linux):** the start printed the line. For a new one (name it `openclaw`):
 
 ```sh
-tools/virtual-lamp-docker.sh pair --name openclaw     # prints:  lamp pair 12345678 --pin <64 hex> --host 127.0.0.1 --port 7731 --name openclaw
+tools/virtual-lamp-docker.sh pair --name openclaw     # run in .vendor/lampOS/lampOS; prints:  lamp pair 12345678 --pin <64 hex> --host 127.0.0.1 --port 7731 --name openclaw
 ```
 
 (`tools/virtual-lamp.sh pair` is the same for the native launcher. The page's corner has an "add a computer" button that shows the same line.) Run the printed line where the SDK is, in this folder
@@ -129,15 +130,15 @@ Open `app/watcher.py` (about 50 lines) and change it: that is your first app. Th
 | piece | what | works today? |
 |---|---|---|
 | `openclaw/` | OpenClaw drives the lamp through **lamp-mcp** (35 tools: light, say, gesture, look, move, notes...) | **yes** (wiring checked with a stand-in model; a real model needs your key) |
-| `app/watcher.py` | an app that reacts to what happens in the room (a person arrives) with a quick move of its own, and hands thinking to OpenClaw | the reaction **yes** (run on a virtual lamp: `lamp-sim people 1` made the lamp nod its greeting and the app printed "[coming]"); handing a task to OpenClaw uses the lamp's `agent.task` op, **in `lamp-voice`** (train 1399) and in stable with the next promote; the pinned SDK has it once `sim-2/mujoco-try` has merged `lamp-voice`, until then the app says it is not in this SDK yet |
+| `app/watcher.py` | an app that reacts to what happens in the room (a person arrives) with a quick move of its own, and hands thinking to OpenClaw | the reaction **yes** (run on a virtual lamp: `lamp-sim people 1` made the lamp nod its greeting and the app printed "[coming]"); handing a task to OpenClaw uses the lamp's `agent.task` op: **in the pinned SDK** (`sim-2/mujoco-try` has merged `lamp-voice`) and in stable with the next promote; it needs the `agent` grant (never pre-ticked). On the virtual lamp started by hand with `lamp-sim run ... --tasks` the brain is a **stand-in** that only shows the shape of the events |
 | `app/think.py` | **your own program does the thinking**: a person arrives, it asks a model on the team's relay key for a one-line greeting, the lamp lights, says it and nods (no OpenClaw needed) | **yes** (the relay answered in about 1 s; the lamp part on the fake lamp: `tests/test_think.py`) |
 | `examples/lamp-only/` | the smallest lamp program, Python and JavaScript, no brain: connect, say, gesture, light, look, `person.facing`, refusals | **yes**, checked on the virtual lamp |
-| `examples/notes-taker/` | **example 1:** gathers what the lamp noticed (arrivals, sounds, the air, what it said), packs one plain-text brief, and asks the lamp's brain to describe it and write it to the owner's notes (`agent.task`) | the brief **yes** (run on the MuJoCo lamp); the hand-over uses `agent.task`, **in `lamp-voice`** (stable with the next promote; the pinned SDK has it once `sim-2/mujoco-try` has merged `lamp-voice`), tested on the fake lamp of an SDK that has it |
+| `examples/notes-taker/` | **example 1:** gathers what the lamp noticed (arrivals, sounds, the air, what it said), packs one plain-text brief, and asks the lamp's brain to describe it and write it to the owner's notes (`agent.task`) | the brief **yes** (run on the MuJoCo lamp); the hand-over uses `agent.task`, in the pinned SDK (stable with the next promote): it calls it against the virtual lamp's **stand-in brain** (`lamp-sim run ... --tasks`: the events' shape, "no real agent ran") and the fake lamp; a real OpenClaw answers on a real lamp, and on the virtual lamp only once OpenClaw runs in the container (not yet) |
 | `examples/02-coming/` | example 2: to be defined | placeholder |
 | `tests/`, `examples/lamp-only/js/test/` | smoke tests against the fake lamp (fast, no hardware) | **yes** |
 
 **Pinned to** the lampOS ref in `SDK_TAG` (today the integration branch `sim-2/mujoco-try`). The SDKs are not on PyPI or npm yet, so `scripts/setup.sh` clones that tag
-into `.vendor/` and installs from it. Needs Python 3.10+, Node 20+ (OpenClaw itself: Node 24.16+), git.
+into `.vendor/` and installs from it. Needs Python 3.10+, Node 20+ (OpenClaw itself: Node 24.16+), git and git-lfs.
 
 ## Start the lamp without the 3D page
 
