@@ -57,6 +57,7 @@ Open `app/watcher.py` (about 50 lines) and change it. Stop an app with Ctrl-C; n
 - [OpenClaw drives the lamp](openclaw/README.md) and [first prompts](openclaw/prompts.md)
 - The notes-taker example: [examples/notes-taker](examples/notes-taker/README.md)
 - Using Claude Code? Open this folder: the skills in `.claude/skills` know the steps above.
+- A real lamp: the same apps, [one folder differs](docs/real-lamp.md)
 - Details: [the virtual lamp](docs/virtual-lamp.md), [pairing](docs/pairing.md), [the relay key](docs/relay-key.md), [your own program thinking](docs/think.md), [other apps and tests](docs/more-apps-and-tests.md), [what runs today](docs/what-runs-today.md)
 
 Apache License 2.0 (`LICENSE`, `NOTICE`).

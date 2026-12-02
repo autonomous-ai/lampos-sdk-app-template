@@ -28,6 +28,7 @@ The virtual lamp is the real lamp software on this computer with a simulated bod
    .venv/bin/lamp hello        # lists what this computer may do (its grants)
    ```
    The default pairing has no camera, microphone, speaker or `agent` grant; ask with `--grants body,light,look,camera` when needed.
+5b. **A real lamp instead:** `docs/real-lamp.md`. `scripts/pair-lamp.sh lamp-xxxx.local` asks for the code and pin at hidden prompts (never paste them in chat or a file) into a `LAMPOS_HOME` of its own; `scripts/check-lamp.sh` says which lamp and what each app can do. The apps are the same.
 6. **First app:** `.venv/bin/python -u app/watcher.py`. When a person arrives in the room the lamp nods. In the container nobody walks in by itself: `tools/virtual-lamp-docker.sh sim people 1` in `.vendor/lampOS/lampOS` (also `sim air co2_ppm=1500`, `sim hear "good night lamp"`), or use the page's microphone or buttons. Never type the lamp's folder for the container: `sim` finds it. On a by-hand lamp (no container): `lamp-sim people 0 "$LAMP_DIR"`, wait 6 s, `lamp-sim people 1 "$LAMP_DIR"`. Without the `agent` grant the watcher prints `would ask OpenClaw: ...` and says to pair with `--grants ...,agent`.
 
 Then: `lamp-sdk-app` (change the app), `lamp-app-patterns` (ideas), `lamp-openclaw` (the brain), `lamp-troubleshoot` (when something breaks).

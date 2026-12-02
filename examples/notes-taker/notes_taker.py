@@ -107,7 +107,8 @@ async def hand_to_brain(lamp: Lamp, brief: str, *, wait_s: float = 120) -> bool:
         await lamp.on("task.done", finished)
         answer = await task_call(ASK + brief)
     except LampError as refused:  # no_grant (the owner gives `agent` in the app), off, rate (one a minute, 20 a day)
-        print(f"not now (agent.task): {refused}", flush=True)
+        why = "this lamp does not take tasks from a computer, or its agent is not OpenClaw" if refused.code == "off" else refused
+        print(f"not now (agent.task): {why}", flush=True)
         return False
     print(f"task {answer['task']} started on {answer['engine']}", flush=True)
     try:
