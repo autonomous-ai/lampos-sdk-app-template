@@ -7,7 +7,7 @@ your own `think()` calls) and you have another app.
   .venv/bin/python app/think.py            # against the lamp this computer is paired with (LAMPOS_HOME)
   .venv/bin/python app/think.py --once     # do one greeting now, then exit (no need to wait for a person)
 
-The relay key is the team's one key, kept in a file only you can read (README step 2: `lamp-sim keys set relay`). This program
+The relay key is the team's one key, kept in a file only you can read (docs/relay-key.md: `tools/virtual-lamp-docker.sh keys set relay`, run in .vendor/lampOS/lampOS). This program
 reads it from that file, sends it only to the relay (https, as the lamp's own voice does), and never prints it or puts it in a
 log, a command line or an exception.
 """
@@ -35,7 +35,7 @@ MOST_WORDS = 14
 RELAY_URL = "https://campaign-api.autonomous.ai/api/v1/ai"
 MODEL = "deepseek-flash"  # the voice's text model (crates/voice second_config.rs DEEPSEEK_MODEL), asked with thinking off
 
-# Where the key file may be, first one that exists wins: the one the virtual lamp's launchers use, the one `lamp-sim keys set` uses on
+# Where the key file may be, first one that exists wins: the one the virtual lamp's launchers use, the one `keys set relay` uses on
 # Linux, and a one-line file holding just the key.
 KEYS_FILES = (
     os.environ.get("LAMPOS_VOICE_KEYS_FILE", ""),
@@ -105,7 +105,7 @@ def load_relay(paths=None) -> Relay:
         if not _https_with_host(base):
             raise NoRelay("the relay address in the key file must be an https:// address with a host and no ? # or @ (your key is sent there)")
         return Relay(key=key, chat_url=chat_url(base))
-    raise NoRelay("no relay key found: set it with  lamp-sim keys set relay  (README step 2); it is kept in ~/.lampos-virtual/keys")
+    raise NoRelay("no relay key found: set it with  tools/virtual-lamp-docker.sh keys set relay  (in .vendor/lampOS/lampOS; docs/relay-key.md); it is kept in ~/.lampos-virtual/keys")
 
 
 def ask(relay: Relay, system: str, user: str) -> str:

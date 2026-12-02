@@ -79,3 +79,23 @@ def test_without_the_agent_grant_the_watcher_says_what_it_would_ask(capsys):
     asyncio.run(go())
     out = capsys.readouterr().out
     assert "would ask OpenClaw: 'Someone just arrived." in out and "--grants ...,agent" in out
+
+
+def test_the_watcher_once_waits_for_one_arrival_then_says_done(capsys):
+    watcher = importlib.util.module_from_spec(
+        spec2 := importlib.util.spec_from_file_location("watcher", pathlib.Path(__file__).parent.parent / "app/watcher.py")
+    )
+    spec2.loader.exec_module(watcher)
+
+    async def go():
+        async with FakeLamp(grants="all") as fake:
+            lamp = await fake.connect()
+            job = asyncio.create_task(watcher.run(lamp, once=True))
+            await asyncio.sleep(0.2)
+            assert not job.done()  # it waits
+            await fake.emit("person.arrived", count=1, near=0.4)
+            await asyncio.wait_for(job, 5)
+
+    asyncio.run(go())
+    out = capsys.readouterr().out
+    assert "done: one arrival handled" in out and "closed" not in out

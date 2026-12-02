@@ -70,7 +70,7 @@ def test_the_key_comes_from_the_key_file_and_is_never_shown(tmp_path, capsys):
 
 
 def test_a_missing_key_says_what_to_do_and_a_relay_url_must_be_https(tmp_path):
-    with pytest.raises(think.NoRelay, match="lamp-sim keys set relay"):
+    with pytest.raises(think.NoRelay, match="virtual-lamp-docker.sh keys set relay"):
         think.load_relay([str(tmp_path / "nothing.toml")])
     keys = tmp_path / "voice-keys.toml"
     keys.write_text(f'[relay]\nkey = "{KEY}"\nurl = "http://relay.example.invalid/ai"\n')

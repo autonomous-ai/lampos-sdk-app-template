@@ -5,6 +5,7 @@ listens to what happens in the room, answers at once with a small, natural move 
 needs thinking to the brain.
 
   .venv/bin/python app/watcher.py            # against the lamp this computer is paired with (LAMPOS_HOME)
+  .venv/bin/python app/watcher.py --once     # waits for ONE arrival, hands it over, says done and exits
 """
 
 import asyncio
@@ -39,8 +40,10 @@ async def hand_to_openclaw(lamp: Lamp, text: str) -> bool:
     return True
 
 
-async def run(lamp: Lamp, *, stay: bool = True) -> None:
+async def run(lamp: Lamp, *, stay: bool = True, once: bool = False) -> None:
+    """Greet arrivals. stay=False only registers and returns (the tests); once=True waits for ONE arrival, handles it and returns."""
     last = float("-inf")
+    handled = asyncio.Event()
 
     async def arrived(event: dict) -> None:
         nonlocal last
@@ -52,15 +55,20 @@ async def run(lamp: Lamp, *, stay: bool = True) -> None:
         except LampError as refused:  # private, paused, asleep, rate...
             print(f"not now: {refused}", flush=True)
         await hand_to_openclaw(lamp, "Someone just arrived. Say a short, warm hello that fits the time of day.")
+        handled.set()
 
     await lamp.on("person.arrived", arrived)  # needs the `look` grant
-    if stay:
+    if once:
+        print("waiting for one person to arrive; Ctrl-C to stop", flush=True)
+        await handled.wait()
+        print("done: one arrival handled", flush=True)
+    elif stay:
         await lamp.wait_closed()
 
 
 async def main() -> None:
     async with await Lamp.connect() as lamp:
-        await run(lamp, stay="--once" not in sys.argv)
+        await run(lamp, once="--once" in sys.argv)
 
 
 if __name__ == "__main__":

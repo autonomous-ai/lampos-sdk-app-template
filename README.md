@@ -30,7 +30,7 @@ cd .vendor/lampOS/lampOS && tools/virtual-lamp-docker.sh --build --body mujoco
 **4. Pair.** Same command as for a real lamp. In `.vendor/lampOS/lampOS`:
 
 ```sh
-tools/virtual-lamp-docker.sh pair --name my-app --grants body,light,speak,look,agent
+tools/virtual-lamp-docker.sh pair --name my-app --grants body,light,speak,look,hear,sound,air,notes,agent
 ```
 
 Then paste the line it prints in the template's folder, with `.venv/bin/` in front:
@@ -40,7 +40,7 @@ export LAMPOS_HOME=$HOME/.lampos-template
 .venv/bin/lamp pair CODE --pin PIN --host 127.0.0.1 --port 7731 --name my-app     # your printed line
 ```
 
-`--name` is just a label for your program; `--grants` lists what it may do (move, light, speak, look...; `agent` = hand a job to OpenClaw).
+`--name` is just a label for your program; `--grants` lists what it may do (move, light, speak, look, hear, notes...; `agent` = hand a job to OpenClaw). This list covers every app here; add `camera` for an app that reads the lamp's camera. Pair again on the same `LAMPOS_HOME` to change it.
 
 ## Your first app
 
