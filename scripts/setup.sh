@@ -17,6 +17,8 @@ if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 && [ "$(nod
 TAG="$(cat SDK_TAG)"
 step="clone lampOS at $TAG into .vendor/lampOS (needs git, and git-lfs for the 3D model)"
 [ -d .vendor/lampOS ] || git clone -q --depth 1 --branch "$TAG" "${LAMPOS_REPO:-https://github.com/autonomous-ai/lampOS.git}" .vendor/lampOS
+# git-lfs never initialised on this computer leaves the 3D model a pointer file: switch it on for this clone (this folder only), then fetch the real file.
+if git lfs version >/dev/null 2>&1; then git -C .vendor/lampOS lfs install --local >/dev/null && git -C .vendor/lampOS lfs pull >/dev/null 2>&1 || echo "note: git lfs pull failed (network?); run it again in .vendor/lampOS before the virtual lamp." >&2; fi
 step="python venv (needs Python 3.10+)"
 python3 -m venv .venv
 step="pip install the Python SDK and lamp-mcp"

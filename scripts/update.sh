@@ -17,7 +17,7 @@ step="check out $REF"
 git -C .vendor/lampOS checkout -q --detach FETCH_HEAD
 after="$(git -C .vendor/lampOS rev-parse --short HEAD)"
 step="git lfs pull (the 3D model)"
-[ "$lfs" = 0 ] || git -C .vendor/lampOS lfs pull
+[ "$lfs" = 0 ] || { git -C .vendor/lampOS lfs install --local >/dev/null; git -C .vendor/lampOS lfs pull; }
 if [ "$before" = "$after" ]; then echo "lampOS is already at $REF ($after)."; exit 0; fi
 step="npm install the JavaScript SDK again (it is copied, not linked)"
 (cd examples/lamp-only/js && npm install --install-links ../../../.vendor/lampOS/lampOS/sdk/js)

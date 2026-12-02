@@ -10,6 +10,7 @@ The virtual lamp is the real lamp software on this computer with a simulated bod
 
 1. **Get the lamp's code** (in the template's folder):
    ```sh
+   git lfs install                               # once per computer: without it the 3D model stays a 133-byte pointer file
    git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/lampOS.git .vendor/lampOS
    cd .vendor/lampOS/lampOS && git lfs pull      # the lamp's 3D model is an LFS file
    ```

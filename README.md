@@ -9,6 +9,7 @@ Build an app for a lampOS lamp with the SDK (Python or JavaScript), against a **
 **1. Get the code.**
 
 ```sh
+git lfs install        # once per computer: without it the 3D model stays a tiny pointer file
 git clone https://github.com/autonomous-ai/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
 git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/lampOS.git .vendor/lampOS
 git -C .vendor/lampOS lfs pull
