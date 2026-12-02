@@ -23,4 +23,4 @@ if command -v npm >/dev/null 2>&1 && [ -d examples/lamp-only/js/node_modules ]; 
   step="npm install the JavaScript SDK again (it is copied, not linked)"
   (cd examples/lamp-only/js && npm install --install-links ../../../.vendor/lampOS/lampOS/sdk/js)
 fi
-echo "lampOS $REF: $before -> $after. The Python SDK (editable) follows the files. Now rebuild the lamp: README step 2 (the container line with --build, or cargo build and the model)."
+echo "lampOS $REF: $before -> $after. The Python SDK (editable) follows the files. Now rebuild the lamp: docs/setup.md step 2 (the container line with --build, or cargo build and the model)."
