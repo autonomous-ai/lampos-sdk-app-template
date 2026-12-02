@@ -1,5 +1,7 @@
 # The same apps on a real lamp
 
+Two ways to run on a real lamp, both fine: keep the app on your computer and drive a paired lamp ([this page](real-lamp.md)), or ship it onto the lamp ([ship an app](ship-an-app.md)) so it runs when your computer is off.
+
 The apps in this template (`app/watcher.py`, `app/think.py`, `examples/notes-taker`, `examples/lamp-school/play_moves.py`, `examples/lamp-only`) run **unchanged** on the virtual lamp and on a real lamp. They never name a lamp: they use the one this computer is paired with. The only thing that differs is the pairing folder, `LAMPOS_HOME`: one folder per lamp.
 
 ```sh

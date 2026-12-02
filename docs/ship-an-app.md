@@ -1,5 +1,7 @@
 # Ship an app: package it and run it ON a real lamp
 
+Two ways to run on a real lamp, both fine: keep the app on your computer and drive a paired lamp ([real-lamp.md](real-lamp.md)), or ship it onto the lamp ([this page](ship-an-app.md)) so it runs when your computer is off.
+
 Everything else in this template runs **on your computer** and talks to a lamp over the network. An **app** runs **on the lamp itself**, as its own unprivileged service, and stays there when your computer is off. This page takes one app from this template (`examples/ship-an-app/greeter`) from a folder to a lamp, two ways: pushed to **your own lamp**, and submitted to **the Store**.
 
 **The virtual lamp cannot run apps.** The container has no apps helper: `lamp app push` answers `refused: app push is not on this lamp` (checked on the container built from this template's branch). Everything up to the push you can do and test on your computer; the push needs a real lamp.

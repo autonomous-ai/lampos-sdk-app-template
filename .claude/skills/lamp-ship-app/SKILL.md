@@ -6,6 +6,8 @@ description: >-
 
 # Shipping an app to a lamp
 
+Two ways to run on a real lamp, both fine: keep the app on the person's computer and drive a paired lamp (`docs/real-lamp.md`), or ship it onto the lamp (`docs/ship-an-app.md`) so it runs when the computer is off. Offer both; shipping is not the only way.
+
 The steps and reasons are `docs/ship-an-app.md`; read it first. The example is `examples/ship-an-app/greeter` (a folder with `app.json` and `src/greeter/app.py`). **Do not guess a manifest field or a command:** the contract is `.vendor/lampOS/lampOS/docs/apps.md` and the commands are in `.vendor/lampOS/lampOS/sdk/python/README.md` ("Publish your app", "Push it to your own lamp"). Run `.venv/bin/lamp app --help` to see what this SDK has (`check pack submit status request-public studio push list remove`).
 
 **Say first, plainly: the virtual lamp cannot run apps.** `lamp app push` to it answers `refused: app push is not on this lamp`. Check, pack and the tests work on the computer; running needs a real lamp.

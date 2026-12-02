@@ -43,7 +43,7 @@ tools/virtual-lamp-docker.sh sim people 1           # in .vendor/lampOS/lampOS: 
 ## Next
 
 - [OpenClaw drives the lamp](openclaw/README.md), [the notes-taker example](examples/notes-taker/README.md)
-- [A real lamp](docs/real-lamp.md), [ship an app](docs/ship-an-app.md) (push to your lamp, submit to the Store)
+- Two ways to run on a real lamp, both fine: keep the app on your computer and drive a paired lamp ([docs/real-lamp.md](docs/real-lamp.md)), or ship it onto the lamp ([docs/ship-an-app.md](docs/ship-an-app.md)) so it runs when your computer is off.
 - [The virtual lamp](docs/virtual-lamp.md), [pairing](docs/pairing.md), [the relay key](docs/relay-key.md), [your own thinking](docs/think.md), [other apps and tests](docs/more-apps-and-tests.md)
 
 Apache License 2.0 (`LICENSE`, `NOTICE`).
