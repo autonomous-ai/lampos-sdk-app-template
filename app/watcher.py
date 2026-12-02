@@ -32,7 +32,7 @@ async def hand_to_openclaw(lamp: Lamp, text: str) -> bool:
     try:
         answer = await task(text)
     except LampError as refused:  # no_grant (the owner gives `agent`), off, rate (one a minute, 20 a day)
-        why = {"no_grant": "pair with --grants ...,agent to hand it over",
+        why = {"no_grant": "make a new code with scripts/lamp.sh pair --grants ...,agent and pair again to hand it over",
                "off": "this lamp does not take tasks from a computer, or its agent is not OpenClaw"}.get(refused.code, str(refused))
         print(f"would ask OpenClaw: {text!r} ({why})", flush=True)
         return False

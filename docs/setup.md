@@ -47,14 +47,14 @@ No key? The lamp still moves and lights up: build and start with `scripts/lamp.s
 scripts/lamp.sh pair --name my-app --grants body,light,speak,look,hear,sound,air,notes,agent
 ```
 
-Then paste the line it prints in the template's folder, with `.venv/bin/` in front:
+Then run the line it prints in the template's folder, with `.venv/bin/` in front (an agent can do both steps):
 
 ```sh
 export LAMPOS_HOME=$HOME/.lampos-template
 .venv/bin/lamp pair CODE --pin PIN --host 127.0.0.1 --port 7731 --name my-app     # your printed line
 ```
 
-`--name` is just a label for your program; `--grants` lists what it may do (move, light, speak, look, hear, notes...; `agent` = hand a job to OpenClaw). This list covers every app here; add `camera` for an app that reads the lamp's camera. Pair again on the same `LAMPOS_HOME` to change it.
+`--name` is just a label for your program (on either command); `--grants` goes on the FIRST command, the one that makes the code (`lamp pair` itself has no `--grants`), and lists what it may do (move, light, speak, look, hear, notes...; `agent` = hand a job to OpenClaw). This list covers every app here; add `camera` for an app that reads the lamp's camera. Pair again on the same `LAMPOS_HOME` to change it.
 
 **The relay key and settings from `.env`:** `scripts/lamp.sh` calls `./scripts/key-from-env.sh` at every start: it reads the `RELAY_KEY=` line of `.env` (or a `RELAY_KEY` in your environment) and stores it in `~/.lampos-virtual/keys` through the lamp's own `keys set relay --stdin`, so editing the key in `.env` takes effect at the next start. An unchanged key does nothing; `.env` is only read, never changed. The same `lamp.sh` passes `LAMPOS_DOOR_PORT`, `LAMPOS_PAGE_PORT`, `LAMPOS_VIRTUAL_NAME`, `LAMPOS_VIRTUAL_HOME` and `LAMPOS_VIRTUAL_IMAGE` from `.env` to the launcher (only these; commented in `.env.example`; a name already set in your shell wins; the key is never passed on). `.env` is gitignored.
 

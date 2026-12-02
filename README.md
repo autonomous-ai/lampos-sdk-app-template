@@ -12,7 +12,7 @@ Build an app for a lampOS lamp with the SDK (Python or JavaScript) against a **v
 
 2. **Put your key in `.env`** (or tell your agent to): `cp .env.example .env`, then type the key after `RELAY_KEY=`. No key? Skip this: the lamp moves and lights up, without a voice.
 
-3. **Start the lamp: `scripts/lamp.sh`**, or paste `Set up the virtual lamp and run the first app. Follow the lamp-quickstart skill.` One command does what is missing (SDK, lamp code, the build: about 25 minutes the first time), stores the key from `.env`, starts the lamp and prints the page link and the pairing line. Edit the key later, run it again. Ports and the lamp's name go in `.env` too (`.env.example`).
+3. **Start the lamp: `scripts/lamp.sh`**, or paste `Set up the virtual lamp, pair my app and run the first app. Follow the lamp-quickstart skill.` (it pairs itself: the code and pin never leave your computer) One command does what is missing (SDK, lamp code, the build: about 25 minutes the first time), stores the key from `.env`, starts the lamp and prints the page link and the pairing line. Edit the key later, run it again. Ports and the lamp's name go in `.env` too (`.env.example`).
 
 Then, one at a time:
 

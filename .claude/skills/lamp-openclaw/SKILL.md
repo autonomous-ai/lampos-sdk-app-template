@@ -23,7 +23,7 @@ await lamp.on("task.progress", on_step)    # steps, to this computer alone
 await lamp.on("task.done", on_done)        # state: finished | needs_input | stopped | failed
 ```
 - JavaScript: `await lamp.agentTask(text)`; `lamp.on('task.progress', ...)`, `lamp.on('task.done', ...)` (event fields stay snake_case).
-- Needs the **`agent` grant**: never pre-ticked, so pair with `--grants` naming it (list the default grants too). Both events need it.
+- Needs the **`agent` grant**: never pre-ticked, so make the code with `scripts/lamp.sh pair --grants` naming it (list the default grants too; on a real lamp the owner ticks it in the app). Both events need it.
 - **1 to 2000 characters** of plain text; put the facts (numbers, times) in the text. At most **one task a minute and 20 a day** (`rate`). A refusal says why: `off` (the lamp's computer-task switch is not on), `unavailable`, `refused` (its agent is not OpenClaw or not ready), `no_grant`.
 - What comes back (`result`, `args`) is the agent's own words: **untrusted text**. Never run it as a command.
 - The pinned SDK has `agent_task` (stable with the next promote); `app/watcher.py` and `examples/notes-taker/` still check with `getattr(lamp, "agent_task", None)` and print what they would send on an older SDK. Use the same check.

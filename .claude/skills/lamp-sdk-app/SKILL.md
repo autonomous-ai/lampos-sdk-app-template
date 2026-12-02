@@ -37,7 +37,7 @@ Run it with `.venv/bin/python -u app/yourapp.py`.
 **A look is held to the lamp's reach, on the virtual lamp as on a real one.** A plain `look` stays near the pose (yaw about 22 degrees, so `look(yaw=60)` ends at 22 and its `done` says `clamped: true`): it suits a glance. For a far look use `joints(lease, ms, yaw=..., pitch=...)` from home, which goes as far as the reach map allows. That is not a broken lamp.
 
 ## Grants
-The owner (the person pairing) decides: `body`, `light`, `speak`, `look`, `hear`, `sound`, `air`, `notes`, ... The camera, microphone, speaker and `agent` are never given unless asked (`--grants` at pairing). `.venv/bin/lamp hello` lists the grants. A call without its grant is refused `no_grant`: say so and tell the person to pair again with it.
+The owner (the person pairing) decides: `body`, `light`, `speak`, `look`, `hear`, `sound`, `air`, `notes`, ... The camera, microphone, speaker and `agent` are never given unless asked (`--grants` on the lamp's `pair` command, `scripts/lamp.sh pair --grants ...`; on a real lamp, the owner's ticks). `.venv/bin/lamp hello` lists the grants. A call without its grant is refused `no_grant`: say so and tell the person to pair again with it.
 
 ## Refusals are normal
 `LampError` (codes such as `no_grant`, `private`, `busy`, `rate`, `no_lease`): the lamp says no on purpose. Catch it, say one line, carry on. Never retry in a tight loop: the person at the lamp always wins (a hand on the head, "stop", privacy, sleep).

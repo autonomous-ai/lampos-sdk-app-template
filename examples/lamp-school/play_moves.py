@@ -79,7 +79,7 @@ async def run(lamp: Lamp, moves: dict[str, dict], *, stay: bool = True) -> None:
         try:
             await lamp.on(name, handler, **kwargs)
         except LampError as refused:  # no_grant: said once, the other triggers still work
-            print(f"{name} is not watched ({refused}); pair with --grants including {grant}", flush=True)
+            print(f"{name} is not watched ({refused}); make a new code with scripts/lamp.sh pair --grants including {grant} and pair again", flush=True)
     if stay:
         await lamp.wait_closed()
 

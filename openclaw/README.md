@@ -11,7 +11,7 @@ tools (needs your provider key), and a real lamp.
 ## Steps
 
 1. OpenClaw needs Node 24.16+ (or 26.1+): `node --version`, then `npm i -g openclaw@2026.11.2`.
-2. A paired virtual lamp: quick-start step 4 of the README (`lamp pair`, the same command as for a real lamp), with `--name openclaw` for the pairing OpenClaw uses (the name is just a label; use `--grants` for what OpenClaw may do). The pairing folder is `LAMPOS_HOME` (default for this template: `~/.lampos-template`).
+2. A paired virtual lamp: quick-start step 4 of the README (`lamp pair`, the same command as for a real lamp), with `--name openclaw` for the pairing OpenClaw uses (the name is just a label; what OpenClaw may do is set with `--grants` on the first command, `scripts/lamp.sh pair --name openclaw --grants ...`, the one that makes the code). The pairing folder is `LAMPOS_HOME` (default for this template: `~/.lampos-template`).
    **Pair as `openclaw`** (a plain word: letters, digits, `_`, `-`): other names show as "a name the door doesn't write".
 3. Put `openclaw.json.example` into OpenClaw's config (`~/.openclaw/openclaw.json`) with **absolute paths**: the gateway starts
    servers with a short PATH and without your shell's environment, so `--home` is how lamp-mcp finds the pairing. Restart the gateway.

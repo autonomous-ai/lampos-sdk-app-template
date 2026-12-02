@@ -19,9 +19,10 @@ if [ "${1:-}" = "--no-lamp" ]; then
   echo "lamp: none (the page alone)"
 elif [ ! -s "$LAMP/lamps.json" ]; then
   cat >&2 <<MSG
-lamp-school.sh: no virtual lamp is paired for Lamp School yet. Start the virtual lamp, then pair this folder with the line it prints
-(your own code and pin, as they are), adding --name lamp-school --grants body:
-  LAMPOS_HOME="$LAMP" .venv/bin/lamp pair CODE --pin PIN --host 127.0.0.1 --port PORT --name lamp-school --grants body
+lamp-school.sh: no virtual lamp is paired for Lamp School yet. Start the virtual lamp, make a code with the grants (they go on THIS command, not on lamp pair):
+  scripts/lamp.sh pair --name lamp-school --grants body
+then run the line it prints, with LAMPOS_HOME and .venv/bin/ in front:
+  LAMPOS_HOME="$LAMP" .venv/bin/lamp pair CODE --pin PIN --host 127.0.0.1 --port PORT --name lamp-school
 Then run this again. (Or: scripts/lamp-school.sh --no-lamp, the page alone.)
 MSG
   exit 2
