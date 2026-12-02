@@ -1,0 +1,32 @@
+---
+name: lamp-quickstart
+description: >-
+  Use when the person wants to get started with this template: set up the virtual lamp, install the SDK, pair, and run the first app. Also when they say "set up", "start the lamp", "first run" or ask how to begin.
+---
+
+# Lamp quick start
+
+The virtual lamp is the real lamp software on this computer with a simulated body. The steps are the template's `README.md` (read it for more); run them top to bottom and tell the person what each step is doing. **Never ask the person to paste a pairing code, pin or key into the chat.**
+
+1. **Get the lamp's code** (in the template's folder):
+   ```sh
+   git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/lampOS.git .vendor/lampOS
+   cd .vendor/lampOS/lampOS && git lfs pull      # the lamp's 3D model is an LFS file
+   ```
+2. **Start the virtual lamp** from that folder (Docker Desktop on a Mac, or Docker on Linux). The first build takes 20 to 25 minutes (it picks its compile jobs from Docker's memory itself); later starts take seconds. It runs until Ctrl-C, so tell the person to use their own terminal for it:
+   ```sh
+   tools/virtual-lamp-docker.sh --build --body mujoco
+   ```
+   It prints the page address (`http://localhost:PORT/`, no key) and one line starting `lamp pair`.
+3. **Voice key (optional).** The lamp has a voice only with the team's relay key. The person types it at a hidden prompt, before starting the lamp (or restart it after): `tools/virtual-lamp-docker.sh keys set relay`. Never put a key in a file, a command line or this chat. Without it the lamp still moves and lights up.
+4. **Install the SDK** (template's folder): `./scripts/setup.sh` (Python SDK and `lamp-mcp` into `.venv/`, the JavaScript SDK into `examples/lamp-only/js`). After the lampOS branch moves: `./scripts/update.sh`.
+5. **Pair.** Same command as for a real lamp. The person runs the printed line themselves with `.venv/bin/` in front (a code lives 5 minutes; `tools/virtual-lamp-docker.sh pair --name openclaw` prints a new one, from the lampOS folder of step 1):
+   ```sh
+   export LAMPOS_HOME=$HOME/.lampos-template
+   .venv/bin/lamp pair CODE --pin PIN --host 127.0.0.1 --port 7731 --name openclaw    # the printed line
+   .venv/bin/lamp hello        # lists what this computer may do (its grants)
+   ```
+   The default pairing has no camera, microphone, speaker or `agent` grant; ask with `--grants body,light,look,camera` when needed.
+6. **First app:** `.venv/bin/python -u app/watcher.py`. When a person arrives in the room the lamp nods. In the container nobody walks in by itself: use the page's microphone or buttons. On a by-hand lamp: `lamp-sim people 0 "$LAMP_DIR"`, wait 6 s, `lamp-sim people 1 "$LAMP_DIR"`.
+
+Then: `lamp-sdk-app` (change the app), `lamp-app-patterns` (ideas), `lamp-openclaw` (the brain), `lamp-troubleshoot` (when something breaks).

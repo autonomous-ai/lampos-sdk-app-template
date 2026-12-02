@@ -1,0 +1,27 @@
+---
+name: lamp-troubleshoot
+description: >-
+  Use when something is wrong with the virtual lamp or an app: the build is killed, the voice stops, the lamp will not look, a call is refused, the app cannot connect or pair, the page is blank or asks for a key, a port is taken, the key is refused. First aid and a one-line FAQ.
+---
+
+# First aid
+
+Before anything else: read the exact message. A lamp's refusal says why. **Never ask the person to paste a code, pin or key into the chat.**
+
+| Problem | Fix |
+|---|---|
+| The build is killed (6 GB Docker) | Give Docker more memory (Settings, Resources) and run it again: the build picks its compile jobs from Docker's memory itself. `LAMPOS_BUILD_JOBS=1` only overrides it. |
+| The voice stops after a while | Refresh the page, then Ctrl-C and start the lamp again; rebuild with `--build` once so the image has the voice fix. Without a relay key the lamp has no voice by design. |
+| "a voice service refused this lamp's key" | The key must be the team's **relay key**, not a DeepSeek or OpenAI key: `tools/virtual-lamp-docker.sh keys set relay` (hidden prompt, in the lampOS folder), then restart the lamp. |
+| The lamp will not look / "the eye is shut" | The lamp's camera must be on, and a program that wants the picture is paired with the `camera` grant (`--grants body,light,look,camera`). |
+| The microphone switches itself off | Reload the page and allow the microphone again; it then reconnects by itself after a hiccup. |
+| A call is refused (`no_grant`, `private`, `busy`, `rate`, `no_lease`) | Normal: the lamp says no on purpose. `no_grant`: pair again asking for the grant. `no_lease`: a look needs `async with lamp.lease("body", why=...)`. |
+| The app cannot connect after a restart | Pair again: a restarted virtual lamp has a new identity (`tools/virtual-lamp-docker.sh pair --name openclaw`, a code lives 5 minutes). |
+| The 3D page is blank, or the build says "Git LFS pointer" | `cd .vendor/lampOS/lampOS && git lfs pull` (or `./scripts/update.sh`), start again. |
+| The page asks for a key | The current branch's page needs none. `./scripts/update.sh`, rebuild, open exactly `http://localhost:PORT/` as printed. |
+| A port is taken | `LAMPOS_DOOR_PORT=N LAMPOS_PAGE_PORT=N tools/virtual-lamp-docker.sh ...`; the printed pair line shows the new door port. |
+| The venue's Wi-Fi cannot find `lamp-xxxx.local` | Pair by address: `lamp pair CODE --pin PIN --host <the lamp's IP> --name openclaw`. |
+| `agent_task` does not exist | The pinned SDK is older than `agent.task`: run `./scripts/update.sh` once the lampOS branch has it, or check with `getattr(lamp, "agent_task", None)`. |
+| First answer slow in China | The lamp takes the China route there; about 5 seconds for a first answer is normal. |
+
+If it is none of these: `.venv/bin/lamp hello` (is it paired, with which grants?), the lamp's terminal output, and the SDK README in `.vendor/lampOS/lampOS/sdk/python/README.md`.
