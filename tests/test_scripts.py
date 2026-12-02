@@ -44,3 +44,17 @@ def test_pair_lamp_says_a_wrong_code_without_printing_it(monkeypatch, tmp_path, 
     status, pin = asyncio.run(go())
     out = capsys.readouterr()
     assert status == 1 and "not paired" in out.err and "00000000" not in out.err and pin not in out.err
+
+
+def test_pair_lamp_with_an_empty_code_and_pin_does_not_star_every_character(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("LAMPOS_HOME", str(tmp_path / "home"))
+    pair_lamp = load("pair_lamp")
+
+    async def go():
+        async with FakeLamp(grants=("body",)) as fake:
+            monkeypatch.setattr("builtins.input", lambda _prompt="": "my-app")
+            monkeypatch.setattr("getpass.getpass", lambda _prompt="": "")
+            return await pair_lamp.main([fake.host, str(fake.port)])
+
+    assert asyncio.run(go()) == 1
+    assert "*********" not in capsys.readouterr().err.replace("********", "", 1)

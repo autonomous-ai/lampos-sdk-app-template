@@ -30,7 +30,11 @@ async def main(argv: list[str]) -> int:
         pairing = await Lamp.pair(code, host, pin=pin, port=port, name=name)
     except (LampError, OSError, ValueError) as refused:
         # The message never holds the code or the pin.
-        print(f"not paired: {str(refused).replace(code, '********').replace(pin, '********')}", file=sys.stderr)
+        message = str(refused)
+        for secret in (code, pin):
+            if secret:  # an empty one would star every character
+                message = message.replace(secret, "********")
+        print(f"not paired: {message}", file=sys.stderr)
         print("A code lives 5 minutes and works once: get a new one in the app, and check the name or address.", file=sys.stderr)
         return 1
     print(f"paired with {pairing.lamp} as {pairing.client}: {', '.join(pairing.grants)}")
