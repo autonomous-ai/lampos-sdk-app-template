@@ -113,6 +113,14 @@ export LAMPOS_HOME=$HOME/.lampos-real      # the folder you paired the real lamp
 - If the owner revokes your computer, your apps on the lamp are **stopped** (not removed); if they narrow your pairing so an app asks a grant you no longer hold, that app is stopped. Re-pair and push again.
 - Not tested for this page: a push to a real lamp (only the refusal on the virtual lamp, the check, the pack and the fake lamp's push were).
 
+## 4b. Check the whole path in one command
+
+`scripts/ship-check.sh <your lamp's id or host>` (for example `scripts/ship-check.sh lamp-ee17.local`) walks sections 3, 4 and 6 for you against your real lamp and prints one line per step with its time, then a table and `PASS` or `FAIL`. SDK only: no ssh, nothing installed on the lamp except a throw-away app called `shipcheck` (the greeter under another name), which it removes again, also when a step fails.
+
+Steps: `hello` (the lamp's build and your grants; it **stops** with what to do if the pairing lacks `skills` or the lamp has apps off), `greeter` (the greeter attached to a virtual lamp paired in the same `LAMPOS_HOME`, skipped when there is none), `check`, `pack`, `push` (waits until the lamp lists it running), `list`, `update` (1.0.1 over 1.0.0), `remove`, and `no-grant` (an app asking a grant your pairing lacks is refused). The lamp speaks its "is on, from your computer" line aloud at each push: do it with the person in the room. Pairing is the person's step (code and pin typed by them): `scripts/pair-lamp.sh <host>`, grants `body, light, look, skills`.
+
+For an agent: *Pair `lamp-ee17` with the code I give you (grants body, light, look, skills), then run `scripts/ship-check.sh lamp-ee17.local` and send me the table.*
+
 ## 5. Ship it to the Store
 
 For any lamp, not just yours. The review is by people, and an owner installs from the phone app.
