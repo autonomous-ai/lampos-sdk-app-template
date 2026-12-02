@@ -38,6 +38,6 @@ The physics is **not physics-true**: masses, friction and the camera mount are e
 
 Camera, microphone and NPU are off unless you start it with them. `kill` it and delete `$LAMP_DIR` to stop.
 
-**On macOS:** it builds and runs, pairs, speaks, gestures, lights and sends `person.arrived`, but every `look` (a head turn) is refused with `no_lease`. lamp-body lets only lamp-control hold the body, and knows its
-caller only on Linux (`crates/ipc/src/caller.rs`, `SO_PEERCRED`), so on a Mac it refuses; this is a gap in lampOS, not in the template, and the apps catch the refusal and carry on.
-macOS has no `timeout`; use `perl -e 'alarm 20; exec @ARGV' CMD` in scripts.
+**On macOS:** it builds and runs, pairs, speaks, gestures, lights, turns its head (`look`) and sends `person.arrived`. (Head turns were refused with `no_lease` on a Mac until lampOS named a caller there; that fix is in `sim-2/mujoco-try`, the branch `SDK_TAG` names.) The lamp speaks through the Mac's `say`: `lamp-sim run --real-voice` is refused on a Mac (lampOS #6811), with or without a relay key.
+**A Mac without the container** runs the Linux lines above too (checked on macOS 26, Apple silicon, at `sim-2/mujoco-try`), with two changes: `MUJOCO_GL=cgl` in place of `egl`, and a Python that MuJoCo has a wheel for (`python3.12 -m venv tools/mujoco/.venv` worked; the newest Python may have none yet). `tools/virtual-lamp.sh` itself still refuses a Mac.
+macOS has no `timeout`; use `perl -e 'alarm 20; exec @ARGV' CMD` in scripts. (Checked on the lamp started with `lamp-sim run`.)
