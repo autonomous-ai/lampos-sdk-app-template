@@ -12,7 +12,7 @@ Before anything else: read the exact message. A lamp's refusal says why. **Never
 |---|---|
 | The build is killed (6 GB Docker) | Give Docker more memory (Settings, Resources) and run it again: the build picks its compile jobs from Docker's memory itself. `LAMPOS_BUILD_JOBS=1` only overrides it. |
 | The voice stops after a while | Refresh the page, then Ctrl-C and start the lamp again; rebuild with `--build` once so the image has the voice fix. Without a relay key the lamp has no voice by design. |
-| "a voice service refused this lamp's key" | The key must be the team's **relay key**, not a DeepSeek or OpenAI key: `tools/virtual-lamp-docker.sh keys set relay` (hidden prompt, run in `.vendor/lampOS/lampOS`), then restart the lamp. |
+| "a voice service refused this lamp's key" | The key must be the team's **relay key**, not a DeepSeek or OpenAI key: `tools/virtual-lamp-docker.sh keys set relay` (hidden prompt, run in `.vendor/lampOS/lampOS`, on its own), then restart the lamp. If the whole step 2 block was pasted at once, the key may be a command line: run it again. |
 | The lamp will not look / "the eye is shut" | The lamp's camera must be on, and a program that wants the picture is paired with the `camera` grant (`--grants body,light,look,camera`). |
 | The microphone switches itself off | Reload the page and allow the microphone again; it then reconnects by itself after a hiccup. |
 | A call is refused (`no_grant`, `private`, `busy`, `rate`, `no_lease`) | Normal: the lamp says no on purpose. `no_grant`: pair again asking for the grant. `no_lease`: a look needs `async with lamp.lease("body", why=...)`. |

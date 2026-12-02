@@ -14,13 +14,16 @@ The virtual lamp is the real lamp software on this computer with a simulated bod
    git clone --depth 1 --branch "$(cat SDK_TAG)" https://github.com/autonomous-ai/lampOS.git .vendor/lampOS
    cd .vendor/lampOS/lampOS && git lfs pull      # the lamp's 3D model is an LFS file
    ```
-2. **Start the virtual lamp** in `.vendor/lampOS/lampOS` (where step 1 left you; a new terminal must `cd` there first: the template's own folder has no `tools/`) with Docker Desktop on a Mac or Docker on Linux. The first build takes 20 to 25 minutes (it picks its compile jobs from Docker's memory itself); later starts take seconds. It runs until Ctrl-C, so tell the person to use their own terminal for it:
+2. **Build the virtual lamp and set the voice key** in `.vendor/lampOS/lampOS` (where step 1 left you; a new terminal must `cd` there first: the template's own folder has no `tools/`) with Docker Desktop on a Mac or Docker on Linux. The first build takes 20 to 25 minutes (it picks its compile jobs from Docker's memory itself). Run this line **on its own** and tell the person to use their own terminal: after the build it asks for the team's relay key at a hidden prompt, and a pasted next line would be taken as the key. Never put a key in a file, a command line or this chat.
    ```sh
-   tools/virtual-lamp-docker.sh --build --body mujoco
+   tools/virtual-lamp-docker.sh --build keys set relay
    ```
-   `--build` tags the image `lampos-virtual:local`; `LAMPOS_VIRTUAL_IMAGE=<tag>` names the image to build or run instead.
-   It prints the page address (`http://localhost:PORT/`, no key) and one line starting `lamp pair`.
-3. **Voice key (optional).** The lamp has a voice only with the team's relay key. The person types it at a hidden prompt, before starting the lamp (or restart it after): `tools/virtual-lamp-docker.sh keys set relay` (in `.vendor/lampOS/lampOS`). Never put a key in a file, a command line or this chat. Without it the lamp still moves and lights up.
+   Without a key the lamp still moves and lights up (it has no voice): build and start in one go with `tools/virtual-lamp-docker.sh --build --body mujoco`. `--build` tags the image `lampos-virtual:local`; `LAMPOS_VIRTUAL_IMAGE=<tag>` names the image to build or run instead (set it for both lines).
+3. **Start the virtual lamp** (later starts take seconds; it runs until Ctrl-C, so the person's own terminal again):
+   ```sh
+   tools/virtual-lamp-docker.sh --body mujoco
+   ```
+   It prints the page address (`http://localhost:PORT/`, no key) and one line starting `lamp pair`. A key set while it runs is read at its next start.
 4. **Install the SDK** (template's folder): `./scripts/setup.sh` (Python SDK and `lamp-mcp` into `.venv/`, the JavaScript SDK into `examples/lamp-only/js`). After the lampOS branch moves: `./scripts/update.sh`.
 5. **Pair.** Same command as for a real lamp. The person runs the printed line themselves with `.venv/bin/` in front (a code lives 5 minutes; `tools/virtual-lamp-docker.sh pair --name my-app --grants body,light,speak,look,hear,sound,air,notes,agent` prints a new one, in `.vendor/lampOS/lampOS`; the `agent` grant lets `app/watcher.py` and the notes-taker hand OpenClaw a task, and without it they print what they would ask):
    ```sh
