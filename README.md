@@ -17,11 +17,11 @@ cd .vendor/lampOS/lampOS && git lfs pull                                        
 **Mac (and Linux), in a container: Docker Desktop is the only extra.**
 
 ```sh
-tools/virtual-lamp-docker.sh --build --body mujoco      # builds the image (20 to 25 minutes the first time), starts the lamp, prints ONE page address
+tools/virtual-lamp-docker.sh --build --body mujoco      # builds the image (20 to 25 minutes the first time), starts the lamp, prints the page address and a pairing line
 ```
 
-`--build` may stand anywhere among the arguments. Leave it running: Ctrl-C stops it. The lamp's door is on `127.0.0.1:7731` and the pairing for programs on your computer is written to
-`~/.lampos-virtual`: **step 4 uses it** (`export LAMPOS_HOME=~/.lampos-virtual/sdk`), so you skip the pairing script there. Ports taken? `LAMPOS_DOOR_PORT=N LAMPOS_PAGE_PORT=N`.
+`--build` may stand anywhere among the arguments. Leave it running: Ctrl-C stops it. It prints the page address, `http://localhost:PORT/` (no key: open it on this computer), then the
+pairing line of **step 4**, the same command a real lamp takes. Ports taken? `LAMPOS_DOOR_PORT=N LAMPOS_PAGE_PORT=N`.
 
 **Linux, without a container** (Rust, Python 3.10+, Node 20+, EGL or OSMesa; about 7.5 GB; a cold build was 6 minutes on a free 20-core laptop):
 
@@ -75,12 +75,40 @@ python3 -m venv .venv && .venv/bin/pip install -e .vendor/lampOS/lampOS/sdk/pyth
 
 ## 4. Pair and build your first app: react to the person walking in
 
+The virtual lamp pairs **exactly like a real lamp**: `lamp pair CODE --pin PIN --host HOST --port PORT --name NAME`. The code is 8 digits and lives 5 minutes; the pin is 64 hex characters.
+It is shown to you and nowhere else (not in a log, not in a file).
+
+**Container (Mac, Linux):** the start printed the line. For a new one (name it `openclaw`):
+
 ```sh
-# container (Mac): the pairing is already written:   export LAMPOS_HOME=$HOME/.lampos-virtual/sdk
-# Linux by hand:  ./scripts/pair-virtual.sh "$LAMP_DIR" "$PORT"; export LAMPOS_HOME=$HOME/.lampos-template    # pairs as "openclaw", the code is never printed
+tools/virtual-lamp-docker.sh pair --name openclaw     # prints:  lamp pair 12345678 --pin <64 hex> --host 127.0.0.1 --port 7731 --name openclaw
+```
+
+(`tools/virtual-lamp.sh pair` is the same for the native launcher. The page's corner has an "add a computer" button that shows the same line.) Run the printed line where the SDK is, in this folder
+(it is the `lamp` of step 3), into a pairing folder of its own:
+
+```sh
+export LAMPOS_HOME=$HOME/.lampos-template                  # this template's pairing folder (it is also what lamp-mcp and OpenClaw read)
+.venv/bin/lamp pair 12345678 --pin <64 hex> --host 127.0.0.1 --port 7731 --name openclaw    # paste YOUR printed line, with .venv/bin/ in front
+```
+
+**Linux by hand (step 1's `lamp-sim run`):** there is no launcher, so ask the lamp for a code and give its two values to the same command:
+
+```sh
+.vendor/lampOS/lampOS/target/debug/lamp-sim code "$LAMP_DIR" --bin-dir .vendor/lampOS/lampOS/target/debug --grants body,light,speak,speech,look,hear,sound,air,device,notes,skills
+# prints {"code":"12345678","pin":"<64 hex>"}; then:  .venv/bin/lamp pair CODE --pin PIN --host 127.0.0.1 --port "$PORT" --name openclaw
+```
+
+Then:
+
+```sh
 .venv/bin/lamp hello                        # lists what this computer may do
 .venv/bin/python -u app/watcher.py        # your first app: it waits; when the person walks into the room it nods a greeting
 ```
+
+The default grants are body, light, speak, speech, look, hear, sound, air, device, notes and skills: **no camera, microphone or speaker** (add `--grants a,b,...` to `pair` to ask for them) and **no `agent`**,
+which the notes-taker example needs for `agent.task` (it is never pre-ticked: ask with `--grants`, listing the defaults too). A restarted virtual lamp has a new certificate and pin: pair again.
+(Pairing again on the same `LAMPOS_HOME` after a restart was not tested; if `lamp hello` fails, delete `$LAMPOS_HOME` and pair again.)
 
 Wait for the person to walk in (a few seconds to 30 s after the lamp started; the by-hand start's `--walk 30,40` sets it): the lamp nods a greeting and the app prints what it would hand to OpenClaw.
 Open `app/watcher.py` (about 50 lines) and change it: that is your first app. The smallest lamp programs (say, gesture, light, look; Python and JavaScript) are in `examples/lamp-only/`:
