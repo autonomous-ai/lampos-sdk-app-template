@@ -15,7 +15,7 @@ Three layers: the **voice agent** (fast conversation), **OpenClaw** (complex, mu
 | Break nudge | arrival + a timer: after 50 min seated, ONE slow head tilt | weekly: "I sat 5 h a day: plan my breaks" | `person.*`, `look`, `notes` (SDK `examples/posture.py`) |
 | Visitor greeter | an arrival event: one small greeting nod at once | "someone arrived at 10:42: check my calendar" | `person.arrived`, `gesture` (`examples/visitors.py`) |
 | Reading lamp | the head follows your hand, the light warms while you are there | "I have read two hours: log it, suggest a break" | `follow_hand`, `light` (a lamp that follows hands) |
-| Air watcher | air over a limit for 2 min: soft orange, off when it clears | "CO2 above 1200 for three hours: write a ventilation plan" | `air`, `light`, `notes` (`examples/desk_health.py`; try `tools/virtual-lamp-docker.sh sim air co2_ppm=1500` in `.vendor/lampOS/lampOS`, once the pinned branch has `sim`) |
+| Air watcher | air over a limit for 2 min: soft orange, off when it clears | "CO2 above 1200 for three hours: write a ventilation plan" | `air`, `light`, `notes` (`examples/desk_health.py`; try `tools/virtual-lamp-docker.sh sim air co2_ppm=1500` in `.vendor/lampOS/lampOS`) |
 | Homework buddy | ten-minute blocks on a timer: green light and one line of praise; "help me" as a phrase | "explain fractions in one minute" (the topic your app knows) | `light`, `say`, `phrase.heard` (`examples/pomodoro.py`, `phrase.py`) |
 | Agent status lamp | an agent's state in a file: blue breathing = thinking, one glance + steady yellow = needs you, green = done | the agent itself is the one thinking | `light`, `look` (starter: `lampOS/sdk/examples/starters/status-lamp`, once it is in the lampOS checkout) |
 

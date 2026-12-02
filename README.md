@@ -41,7 +41,7 @@ export LAMPOS_HOME=$HOME/.lampos-template
 
 ## Your first app
 
-`app/watcher.py` waits for a person to arrive, nods, and hands OpenClaw a task. Without the `agent` grant it prints the task it would hand over. To make someone arrive, run `sim` in `.vendor/lampOS/lampOS` (once the pinned branch has it).
+`app/watcher.py` waits for a person to arrive, nods, and hands OpenClaw a task. Without the `agent` grant it prints the task it would hand over. To make someone arrive, run `sim` in `.vendor/lampOS/lampOS`.
 
 ```sh
 .venv/bin/python -u app/watcher.py
