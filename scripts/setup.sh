@@ -41,3 +41,5 @@ else
   step=done
   echo "SDK from $TAG installed: .venv (Python, lamp-mcp). The JavaScript SDK was skipped (no Node 20+)."
 fi
+# A .env with the relay key (README, "With your agent"): moved into the lamp's key store and deleted. Nothing happens without a .env.
+if [ -f .env ]; then scripts/key-from-env.sh || echo "setup.sh: the relay key was not moved (see above). The SDK is installed; fix .env and run ./scripts/key-from-env.sh." >&2; fi

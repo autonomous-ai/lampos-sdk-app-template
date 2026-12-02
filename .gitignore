@@ -8,6 +8,7 @@
 !docs/pairing.md
 *.env
 .env*
+!.env.example
 # Local installs.
 .vendor/
 .venv/

@@ -2,15 +2,22 @@
 
 Build an app for a lampOS lamp with the SDK (Python or JavaScript) against a **virtual lamp**: the real lamp software on your computer, OpenClaw (the lamp's brain) included ([what runs today](docs/what-runs-today.md)).
 
-## Start with your agent
+## With your agent
 
-Open this folder in Claude Code, Codex or Cursor (they read `CLAUDE.md`, `AGENTS.md` and the skills in `.claude/skills`), then paste one prompt at a time:
+1. **Clone** the template and open the folder in Claude Code, Codex or Cursor (they read `CLAUDE.md`, `AGENTS.md` and the skills in `.claude/skills`):
 
-1. `Set up the virtual lamp and run the first app. Follow the lamp-quickstart skill, and stop when it needs the relay key: I type that myself.`
-2. `Build me a lamp app that <what you want it to do>. Follow lamp-app-patterns and lamp-sdk-app, and test it on the virtual lamp.`
-3. `Ship the app in this folder to my lamp (if none is mine yet, ask me which example). Follow lamp-ship-app, check it first, and ask me before you push it.`
+   ```sh
+   git lfs install && git clone https://github.com/autonomous-ai/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
+   ```
 
-The relay key and the lamp's pairing code are typed by you at hidden prompts, never pasted into the chat.
+2. **Put the relay key in `.env`**: `cp .env.example .env`, then type the key after `RELAY_KEY=` in your own editor. The agent is told never to read `.env`; setup moves the key into the lamp's key store and deletes the file. No key? Skip this: the lamp moves and lights up, without a voice.
+
+3. **Paste the setup prompt:** `Set up the virtual lamp and run the first app. Follow the lamp-quickstart skill.`
+
+Then, one at a time:
+
+- `Build me a lamp app that <what you want it to do>. Follow lamp-app-patterns and lamp-sdk-app, and test it on the virtual lamp.`
+- `Ship the app in this folder to my lamp (if none is mine yet, ask me which example). Follow lamp-ship-app, check it first, and ask me before you push it.`
 
 ## By hand
 

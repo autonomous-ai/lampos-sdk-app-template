@@ -10,7 +10,7 @@ An app template for a lampOS lamp: Python or JavaScript programs that talk to a 
 
 Three rules:
 
-1. **Keys only at hidden prompts.** The relay key and the lamp's pairing code and pin are typed by the person at a hidden prompt (`keys set relay`, `scripts/pair-lamp.sh`). Never ask for them in chat, never write them to a file, a log or a command line, never `cat` a key file.
+1. **Keys stay out of your sight.** The relay key is in `.env` (the person put it there) until `./scripts/setup.sh` moves it into the key store and deletes `.env`; the lamp's pairing code and pin are typed by the person at a hidden prompt (`scripts/pair-lamp.sh`). **Never read, print, copy or search `.env`** (it is denied in `.claude/settings.json`; other agents: the same rule), never ask for a key in chat, never write one to a file, a log or a command line, never `cat` a key file. If `.env` is missing or the key is refused, tell the person; do not look for the key.
 2. **Small, natural moves.** A lamp is a living thing, not a machine: nods, glances, soft light. Nothing exhaustive or repeated on its own (no scanning the room, no loops of motion) unless the person asks for it.
 3. **Check before you ship.** Run the tests and the app on the virtual lamp first; ask the person before anything goes to a real lamp or the Store. Stop a program with Ctrl-C, never `pkill -f`.
 
