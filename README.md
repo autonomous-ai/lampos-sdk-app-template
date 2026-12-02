@@ -20,8 +20,11 @@ cd .vendor/lampOS/lampOS && git lfs pull                                        
 tools/virtual-lamp-docker.sh --build --body mujoco      # builds the image (20 to 25 minutes the first time), starts the lamp, prints the page address and a pairing line
 ```
 
-`--build` may stand anywhere among the arguments. Leave it running: Ctrl-C stops it. It prints the page address, `http://localhost:PORT/` (no key: open it on this computer), then the
+`--build` may stand anywhere among the arguments. It compiles with as many jobs as the memory Docker has allows (one per 3 GB: two on Docker Desktop's default 6 GB), so nothing needs setting; `LAMPOS_BUILD_JOBS=N` only overrides it. Leave it running: Ctrl-C stops it and removes the container. It prints the page address, `http://localhost:PORT/` (no key: the page answers only to this computer, and only to its own address; open it there), then the
 pairing line of **step 4**, the same command a real lamp takes. Ports taken? `LAMPOS_DOOR_PORT=N LAMPOS_PAGE_PORT=N`.
+
+**The page** is a few plain buttons (no STOP: that stays on a real lamp). Its corner has "add a computer", which prints a new pairing line. The page is also the lamp's microphone and speaker (the browser asks for the microphone once; the real voice needs the relay key of step 2), and the room's camera wall is the browser's camera, only when you click "camera wall" and the browser allows it: the picture is drawn on the wall and kept nowhere. The container has no host camera or microphone of its own. The lamp's body is the real one with a real V1 lamp's reach, and its voice rides out hiccups as a real lamp's does.
+**The camera:** the lamp's voice answers "look at this" from the lamp's own picture only when the lamp has its camera on (`tools/virtual-lamp.sh --camera`, or the host's camera for `lamp-sim --camera`); otherwise the eye is shut and the voice says so. A program of yours that wants the lamp's picture (`camera.snapshot`) is paired with the `camera` grant: `--grants body,light,look,camera` in step 4.
 
 **Linux, without a container** (Rust, Python 3.10+, Node 20+, EGL or OSMesa; about 7.5 GB; a cold build was 6 minutes on a free 20-core laptop):
 
@@ -32,14 +35,14 @@ python3 -m venv tools/mujoco/.venv && tools/mujoco/.venv/bin/pip install -r tool
 mkdir -m 700 -p ~/.lampsim
 export LAMP_DIR=$HOME/.lampsim/template-$$ && mkdir -m 700 "$LAMP_DIR"      # the lamp's own folder: it must exist before the room starts
 export PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
-MUJOCO_GL=egl tools/mujoco/.venv/bin/python tools/mujoco/world/mujoco_body.py --dir "$LAMP_DIR" --walk 30,40 &    # the room and the physics; a person walks in at 30 s
+MUJOCO_GL=egl tools/mujoco/.venv/bin/python tools/mujoco/world/mujoco_body.py --dir "$LAMP_DIR" --stand-in --walk 30,40 &    # the room and the physics; with --stand-in a person walks in at 30 s (nobody does without it)
 target/debug/lamp-sim run "$LAMP_DIR" --bin-dir target/debug --listen 127.0.0.1:$PORT --mujoco "$LAMP_DIR/world.sock" &    # the real lamp on it
 ```
 
 Stop with `kill %1 %2` and delete `$LAMP_DIR`. In other terminals: `export LAMP_DIR=... PORT=...` (same values) and `export PATH="$PWD/.vendor/lampOS/lampOS/target/debug:$PATH"`.
 (`tools/virtual-lamp.sh --body mujoco` is the one-command Linux twin of the container line, from the same branch; not run by me.)
 
-The physics is **not physics-true**: masses, friction and the camera mount are estimates, and the yaw, shoulder, elbow and roll directions are not measured on a real lamp.
+The physics is **not physics-true**: masses, friction and the camera mount are estimates, and the yaw, shoulder, elbow and roll directions are not measured on a real lamp. The body's reach is a real V1 lamp's (lamp-75c9's servo spans and its reach map around the virtual lamp's home), so a far move is refused as it is on that lamp.
 Known problems: none open on the current heads (earlier heads restarted `lamp-body` on a cold start and refused some head turns; they do not reproduce now).
 
 **Already set up and the lampOS branch moved?** `./scripts/update.sh` fetches `SDK_TAG` into `.vendor/lampOS` again, pulls the 3D model (git-lfs) and reinstalls the JavaScript SDK (the setup clone is `--depth 1` and never updates by itself); then rebuild the lamp as above.
@@ -110,7 +113,7 @@ The default grants are body, light, speak, speech, look, hear, sound, air, devic
 which the notes-taker example needs for `agent.task` (it is never pre-ticked: ask with `--grants`, listing the defaults too). A restarted virtual lamp has a new certificate and pin: pair again.
 (Pairing again on the same `LAMPOS_HOME` after a restart was not tested; if `lamp hello` fails, delete `$LAMPOS_HOME` and pair again.)
 
-Wait for the person to walk in (a few seconds to 30 s after the lamp started; the by-hand start's `--walk 30,40` sets it): the lamp nods a greeting and the app prints what it would hand to OpenClaw.
+Wait for the person to walk in (the by-hand start's `--stand-in --walk 30,40` sets when: 30 s; in the container nobody walks in by itself, so say "hey lamp" to the page's microphone or use its buttons): the lamp nods a greeting and the app prints what it would hand to OpenClaw.
 Open `app/watcher.py` (about 50 lines) and change it: that is your first app. The smallest lamp programs (say, gesture, light, look; Python and JavaScript) are in `examples/lamp-only/`:
 `.venv/bin/python examples/lamp-only/python/app.py --once`. A lamp may refuse any call (`no_grant`, `rate`, `busy`, `private`...): that is normal, the examples catch it.
 
