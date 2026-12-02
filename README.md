@@ -1,6 +1,6 @@
 # Lamp app template
 
-Build an app for a lampOS lamp with the SDK (Python or JavaScript), against a **virtual lamp**: the real lamp software on your computer, with OpenClaw as its brain.
+Build an app for a lampOS lamp with the SDK (Python or JavaScript), against a **virtual lamp**: the real lamp software on your computer. OpenClaw, the lamp's brain, is being added to the virtual lamp now; until then a stand-in answers ([what runs today](docs/what-runs-today.md)).
 
 **Needs:** git and git-lfs, Python 3.10+ with venv (Ubuntu: `sudo apt install python3-venv`), Docker, and Node 20+ if you want the JavaScript SDK.
 
