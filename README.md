@@ -4,6 +4,14 @@ Build an app for a lampOS lamp with the SDK (Python or JavaScript), against a **
 
 **Needs:** git and git-lfs, Python 3.10+ with venv (Ubuntu: `sudo apt install python3-venv`), Docker, and Node 20+ if you want the JavaScript SDK.
 
+**A fresh Mac** has git (it asks to install the Command Line Tools the first time), but Python 3.9 and no git-lfs or Node. With [Homebrew](https://brew.sh), and Docker Desktop for step 2:
+
+```sh
+brew install git-lfs python@3.12 node
+```
+
+`python@3.12` leaves `python3` at 3.9; `setup.sh` finds `python3.12` itself.
+
 ## Quick start
 
 **1. Get the code.**
@@ -59,6 +67,6 @@ Open `app/watcher.py` (about 50 lines) and change it. Stop an app with Ctrl-C; n
 - The notes-taker example: [examples/notes-taker](examples/notes-taker/README.md)
 - Using Claude Code? Open this folder: the skills in `.claude/skills` know the steps above.
 - A real lamp: the same apps, [one folder differs](docs/real-lamp.md)
-- Details: [the virtual lamp](docs/virtual-lamp.md), [pairing](docs/pairing.md), [the relay key](docs/relay-key.md), [your own program thinking](docs/think.md), [other apps and tests](docs/more-apps-and-tests.md), [what runs today](docs/what-runs-today.md)
+- Details: [the virtual lamp](docs/virtual-lamp.md), [the relay key](docs/relay-key.md), [your own program thinking](docs/think.md), [other apps and tests](docs/more-apps-and-tests.md), [what runs today](docs/what-runs-today.md)
 
 Apache License 2.0 (`LICENSE`, `NOTICE`).
