@@ -19,6 +19,8 @@ after="$(git -C .vendor/lampOS rev-parse --short HEAD)"
 step="git lfs pull (the 3D model)"
 [ "$lfs" = 0 ] || { git -C .vendor/lampOS lfs install --local >/dev/null; git -C .vendor/lampOS lfs pull; }
 if [ "$before" = "$after" ]; then echo "lampOS is already at $REF ($after)."; exit 0; fi
-step="npm install the JavaScript SDK again (it is copied, not linked)"
-(cd examples/lamp-only/js && npm install --install-links ../../../.vendor/lampOS/lampOS/sdk/js)
-echo "lampOS $REF: $before -> $after. The Python SDK (editable) follows the files. Now rebuild the lamp: README step 1 (the container line with --build, or cargo build and the model)."
+if command -v npm >/dev/null 2>&1 && [ -d examples/lamp-only/js/node_modules ]; then
+  step="npm install the JavaScript SDK again (it is copied, not linked)"
+  (cd examples/lamp-only/js && npm install --install-links ../../../.vendor/lampOS/lampOS/sdk/js)
+fi
+echo "lampOS $REF: $before -> $after. The Python SDK (editable) follows the files. Now rebuild the lamp: README step 2 (the container line with --build, or cargo build and the model)."
