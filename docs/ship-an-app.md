@@ -4,7 +4,7 @@ Two ways to run on a real lamp, both fine: keep the app on your computer and dri
 
 Everything else in this template runs **on your computer** and talks to a lamp over the network. An **app** runs **on the lamp itself**, as its own unprivileged service, and stays there when your computer is off. This page takes one app from this template (`examples/ship-an-app/greeter`) from a folder to a lamp, two ways: pushed to **your own lamp**, and submitted to **the Store**.
 
-**The virtual lamp cannot run apps.** The container has no apps helper: `lamp app push` answers `refused: app push is not on this lamp` (checked on the container built from this template's branch). Everything up to the push you can do and test on your computer; the push needs a real lamp.
+**The virtual lamp cannot run apps.** The container (`scripts/lamp.sh`) has no apps helper: `lamp app push` answers `refused: app push is not on this lamp` (checked on the container built from this template's branch). Everything up to the push you can do and test on your computer; the push needs a real lamp.
 
 The contract behind this page is lampOS `lampOS/docs/apps.md` (the package, the manifest, what the lamp checks); the commands are in the SDK's `sdk/python/README.md`, "Publish your app" and "Push it to your own lamp". If they disagree with this page, they win.
 
@@ -55,11 +55,12 @@ Optional folders: `assets/` (WAV clips, 16-bit mono 24 kHz, 10 s at most) and `s
 - `net`, `logs`: yes/no switches outside `grants`, both off unless you set them; the owner is told what an app switches on.
 - `triggers`: required; `[]` if the app has none. Phrases and triggers need `hear`.
 - `min_build`: the lowest lamp build the app runs on; `1` runs wherever apps do. Raise it if the app uses a newer manifest field.
-- `settings` (a page the owner fills in) and `phrases` also exist: lampOS `docs/apps.md`. **Not `help`:** the manifest rules mention it, but the SDK's checker at this template's pin does not know it yet and refuses it as an unknown field.
+- `settings` (a page the owner fills in) and `phrases` also exist: lampOS `docs/apps.md`.
+- `help` (optional): how the app is used, one to three plain sentences by language, for example `"help": {"en": "Greets a person who walks in with a nod and a warm light."}`. English is required; each language is 1 to 300 bytes on at most 3 lines, with no quotes, markup or links. `lamp app check` says which rule it breaks. An older SDK refuses `help` as `unknown field 'help'`: run `./scripts/update.sh` to get the one that knows it.
 
 ## 3. Check and pack (on your computer)
 
-Both need the SDK: `./scripts/setup.sh` (README step 3). No lamp, no network.
+Both need the SDK in `.venv/`: `scripts/lamp.sh` installs it on its first run, or `./scripts/setup.sh` alone ([setup](setup.md)). No lamp, no network.
 
 ```sh
 .venv/bin/lamp app check examples/ship-an-app/greeter   # "greeter: ok, an app (format 2)", or each error and warning (exit 1)
@@ -68,6 +69,27 @@ Both need the SDK: `./scripts/setup.sh` (README step 3). No lamp, no network.
 ```
 
 `pack` never signs: the **Store signs a package at approval**; a developer never does. `.venv/bin/pytest tests/test_ship_an_app.py` runs the greeter the way a lamp would, against the fake lamp's app socket, and checks that the folder checks, packs unsigned and pushes to a fake lamp.
+
+## 3b. Try push, update, list and remove on a fake lamp (no real lamp needed)
+
+The SDK ships a fake lamp that answers the same protocol and keeps the apps pushed to it. It is not the lamp's software (nothing runs, nothing is spoken), but every command of section 4 and 6 works on it, so you can learn the steps first. Two terminals, in the template's folder:
+
+```sh
+# terminal 1: the fake lamp. It pairs this computer in the folder you name, then waits (Ctrl-C ends it).
+export LAMPOS_HOME=$HOME/.lampos-fake
+mkdir -p -m 700 "$LAMPOS_HOME"
+.venv/bin/lamp fake --everything
+
+# terminal 2: the same LAMPOS_HOME
+export LAMPOS_HOME=$HOME/.lampos-fake
+.venv/bin/lamp app push examples/ship-an-app/greeter     # "greeter 1.0.0 pushed, running"
+.venv/bin/lamp app list                                   # greeter  1.0.0  running
+# change the code or app.json, raise "version" to 1.0.1, then:
+.venv/bin/lamp app push examples/ship-an-app/greeter     # "... pushed, replacing the one before, running"
+.venv/bin/lamp app remove greeter                        # "greeter removed"
+```
+
+What the fake does **not** tell you: the real lamp's 10-second gap between pushes, its apps switch (`LAMP_STORE_APPS`), the `skills` grant a real pairing may lack, and whether your code runs under `python3 -I` on the lamp. `.venv/bin/pytest tests/test_ship_an_app.py` covers the app's own behaviour.
 
 ## 4. Push it to your own lamp
 
