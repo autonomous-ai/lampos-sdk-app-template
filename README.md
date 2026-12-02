@@ -10,7 +10,7 @@ Build an app for a lampOS lamp with the SDK (Python or JavaScript) against a **v
    git lfs install && git clone https://github.com/autonomous-ai/lampos-sdk-app-template.git lamp-app-template && cd lamp-app-template
    ```
 
-2. **Put the relay key in `.env`**: `cp .env.example .env`, then type the key after `RELAY_KEY=` in your own editor. The agent is told never to read `.env`; setup moves the key into the lamp's key store and deletes the file. No key? Skip this: the lamp moves and lights up, without a voice.
+2. **Put the relay key in `.env`**: `cp .env.example .env`, then type the key after `RELAY_KEY=` in your own editor. `.env` stays as it is (it can hold other things): the agent is told never to read it, and setup copies only the key into the lamp's key store. No key? Skip this: the lamp moves and lights up, without a voice.
 
 3. **Paste the setup prompt:** `Set up the virtual lamp and run the first app. Follow the lamp-quickstart skill.`
 

@@ -56,4 +56,6 @@ export LAMPOS_HOME=$HOME/.lampos-template
 
 `--name` is just a label for your program; `--grants` lists what it may do (move, light, speak, look, hear, notes...; `agent` = hand a job to OpenClaw). This list covers every app here; add `camera` for an app that reads the lamp's camera. Pair again on the same `LAMPOS_HOME` to change it.
 
+**The relay key from `.env`:** `./scripts/setup.sh` (or `./scripts/key-from-env.sh`) reads the `RELAY_KEY=` line of `.env`, stores it in `~/.lampos-virtual/keys` through the lamp's own `keys set relay --stdin`, and leaves `.env` untouched (it may hold other things). Run again, it stays quiet while the key is unchanged and stores the new one when you change it. Agents are told never to read `.env` (`CLAUDE.md`, `.claude/settings.json`).
+
 Then run [your first app](../README.md#your-first-app).
