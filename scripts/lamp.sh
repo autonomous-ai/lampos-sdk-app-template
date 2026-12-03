@@ -34,4 +34,6 @@ if [ "$start" = 1 ]; then
     set -- --build "$@"
   fi
 fi
+# The launcher's tips name the command to type; here it is this script, not the file under .vendor/.
+export LAMPOS_PAIR_HINT="scripts/lamp.sh pair"
 exec env -u RELAY_KEY "$launcher" "$@"
