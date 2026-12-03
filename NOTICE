@@ -1,3 +1,5 @@
 Lamp app template
 Copyright 2026 the lamp app template authors.
 Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+examples/lamp-learn is the lamp-learn app (language lessons for a lampOS lamp), included unchanged with its own LICENSE (Apache-2.0).
