@@ -1,6 +1,6 @@
 # FAQ
 
-One line per problem. Read the exact message first: a lamp's refusal says why. Never paste a code, pin or key into a chat.
+One line per problem. Read the exact message first: a lamp's refusal says why. Never commit a code, pin or key: your agent may pair with the code you give it and put your key in `.env`, but it never prints them back.
 
 ## Setup and the virtual lamp
 
@@ -28,8 +28,8 @@ One line per problem. Read the exact message first: a lamp's refusal says why. N
 |---|---|
 | `lamp pair ... --grants` is refused | `lamp pair` has no `--grants`. Grants go where the code is made: `scripts/lamp.sh pair --name my-app --grants body,light,look` (virtual lamp), the ticks in the phone app (real lamp). |
 | The app cannot connect after a restart | A restarted virtual lamp has a new identity: pair again (`scripts/lamp.sh pair --name my-app`; a code lives 5 minutes). |
-| After pairing again, `lamp hello` says `not_paired` or `wrong_lamp` | An old pairing at the same host and port is picked first: `lamp unpair <old name>` in the same `LAMPOS_HOME`, then `lamp hello`. |
-| `ConnectionResetError` when an app connects, while OpenClaw has been working | The lamp takes at most 4 connections from one computer, and each OpenClaw run's lamp-mcp holds one, sometimes after the run. Restart the lamp (then pair again). |
+| After pairing again, `lamp hello` says `not_paired` or `wrong_lamp` | `lamp pair` now replaces a pairing at the same host and port (it says `replaced the old pairing with <old id>`): run `./scripts/update.sh` to get an SDK that does. Only on an older SDK, `lamp unpair <old name>` in the same `LAMPOS_HOME`, then `lamp hello`. |
+| `ConnectionResetError` when an app connects, while OpenClaw has been working | The lamp takes at most 16 connections from one computer (128 in all), and OpenClaw's lamp-mcp closes its own after 60 s idle. On an older build the limit was 4 and a run's lamp-mcp kept one open: `./scripts/update.sh`, then rebuild (`scripts/lamp.sh --build`) and pair again. |
 | A call is refused (`no_grant`, `private`, `busy`, `rate`, `no_lease`) | Normal: the lamp says no on purpose. `no_grant`: pair again asking for the grant. `no_lease`: a look needs `async with lamp.lease("body", why=...)`. |
 | The lamp will not look / "the eye is shut" | The camera must be on, and the program paired with the `camera` grant. |
 
@@ -49,7 +49,7 @@ One line per problem. Read the exact message first: a lamp's refusal says why. N
 | Nothing happens on a real lamp / `cannot reach a lamp` | `scripts/check-lamp.sh`. Developer access must be on in the phone app; the lamp may be asleep (tap its head); the computer must be on the lamp's own network. |
 | Wi-Fi cannot find `lamp-xxxx.local` | Pair by address: `lamp pair CODE --pin PIN --host <the lamp's IP> --name my-app`. |
 | `refused: app push is not on this lamp` | The virtual lamp cannot run apps; push to a real lamp, or try the steps on `lamp fake` ([ship-an-app.md](ship-an-app.md), 3b). |
-| An app needs a package | There is no pip on the lamp and it runs `python3 -I`: put pure-Python packages inside the app's `src/` (`pip install --target src PKG`). |
+| An app needs a package | There is no pip on the lamp and it runs `python3 -I`: put pure-Python packages inside the app's `src/` (`pip install --target src PKG`); only pure Python, and the whole package must stay inside the app's 4 MiB limit. |
 | An app with `"net": true` cannot reach a machine at home | By design: `net` opens the public internet only; the lamp itself, the home network (192.168.x, 10.x, 172.16-31.x) and link-local addresses stay blocked. |
 
 Still stuck: `.venv/bin/lamp hello` (paired? which grants?), the lamp's terminal output, and the SDK README in `.vendor/lampOS/lampOS/sdk/python/README.md`.
