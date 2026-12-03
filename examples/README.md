@@ -6,6 +6,7 @@
 | `notes-taker/` | gathers what the lamp noticed and asks its brain to write it to the owner's notes |
 | `lamp-school/` | a chat that teaches the lamp a move |
 | `ship-an-app/greeter/` | an app that runs ON the lamp; see [ship an app](../docs/ship-an-app.md) |
+| `ros-hello/` | the same kind of app with the ROS-style interface (`import lampos.ros as lamp`, grant `bus`); needs an SDK that has `lampos.ros` |
 | `lamp-learn/` | a public app: language lessons (below) |
 | `02-coming/` | the place for the next example |
 
