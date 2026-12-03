@@ -32,7 +32,7 @@ if ! docker image inspect "${LAMPOS_VIRTUAL_IMAGE:-lampos-virtual:local}" >/dev/
 fi
 if printf '%s\n' "$key" | env -u RELAY_KEY "$launcher" ${build[@]+"${build[@]}"} keys set relay --stdin; then
   (umask 077; printf '%s\n' "$fp" > "$keys/.relay-from-env.sha256")
-  echo "Relay key stored in $keys; .env left untouched."
+  echo "Relay key stored in $keys (not checked yet: the lamp's first spoken line tells you whether it works); .env left untouched."
 else
   echo "key-from-env: the key was NOT stored (the line above says why; the key is not shown). .env is untouched: fix it and run ./scripts/key-from-env.sh again." >&2
   exit 1

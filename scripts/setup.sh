@@ -24,13 +24,20 @@ have_node=0
 if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 && [ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 20 ]; then have_node=1; else echo "note: Node 20+ (with npm) was not found: the JavaScript SDK step will be skipped. The Python SDK is all the template needs." >&2; fi
 TAG="$(cat SDK_TAG)"
 step="clone lampOS at $TAG into .vendor/lampOS (needs git, and git-lfs for the 3D model)"
-[ -d .vendor/lampOS ] || git clone -q --depth 1 --branch "$TAG" "${LAMPOS_REPO:-https://github.com/autonomous-ai/lampOS.git}" .vendor/lampOS
+if [ ! -d .vendor/lampOS ]; then
+  echo "setup.sh: fetching the lamp's code and its 3D model (about 1.2 GB: a few minutes, up to 20 on a slow line). Wait for the next line." >&2
+  git clone --progress --depth 1 --branch "$TAG" "${LAMPOS_REPO:-https://github.com/autonomous-ai/lampOS.git}" .vendor/lampOS
+fi
 # git-lfs never initialised on this computer leaves the 3D model a pointer file: switch it on for this clone (this folder only), then fetch the real file.
-if git lfs version >/dev/null 2>&1; then git -C .vendor/lampOS lfs install --local >/dev/null && git -C .vendor/lampOS lfs pull >/dev/null 2>&1 || echo "note: git lfs pull failed (network?); run it again in .vendor/lampOS before the virtual lamp." >&2; fi
+if git lfs version >/dev/null 2>&1; then
+  echo "setup.sh: fetching the 3D model (git lfs, a few minutes)..." >&2
+  git -C .vendor/lampOS lfs install --local >/dev/null && git -C .vendor/lampOS lfs pull >/dev/null 2>&1 && echo "setup.sh: the lamp's code and 3D model are here." >&2 || echo "note: git lfs pull failed (network?); run it again in .vendor/lampOS before the virtual lamp." >&2
+fi
 step="python venv (needs Python 3.10+)"
 "$PY" -m venv .venv
 echo "Python for .venv: $("$PY" -V 2>&1) ($(command -v "$PY"))"
 step="pip install the Python SDK and lamp-mcp"
+echo "setup.sh: installing the Python SDK (a minute or two)..." >&2
 .venv/bin/pip install -q --disable-pip-version-check -e ".vendor/lampOS/lampOS/sdk/python" -e ".vendor/lampOS/lampOS/sdk/mcp" pytest
 if [ "$have_node" = 1 ]; then
   step="npm install the JavaScript SDK (needs Node 20+)"
