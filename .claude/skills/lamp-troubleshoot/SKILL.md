@@ -26,4 +26,4 @@ Before anything else: read the exact message. A lamp's refusal says why. **Never
 | `agent_task` does not exist | The SDK in `.vendor` is older than `agent.task`: run `./scripts/update.sh`, or check with `getattr(lamp, "agent_task", None)`. |
 | First answer slow in China | The lamp takes the China route there; about 5 seconds for a first answer is normal. |
 
-If it is none of these: `.venv/bin/lamp hello` (is it paired, with which grants?), the lamp's terminal output, and the SDK README in `.vendor/lampOS/lampOS/sdk/python/README.md`.
+More, by topic: `docs/faq.md`. If it is none of these: `.venv/bin/lamp hello` (is it paired, with which grants?), the lamp's terminal output, and the SDK README in `.vendor/lampOS/lampOS/sdk/python/README.md`.
